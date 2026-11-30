@@ -1,0 +1,5 @@
+# JitPack builds only the developer API (api/), not the plugin. See the wiki's Developer API page.
+jdk:
+  - openjdk17
+install:
+  - mvn -B -ntp -f api/pom.xml install -DskipTests

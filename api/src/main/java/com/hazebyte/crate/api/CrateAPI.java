@@ -3,6 +3,7 @@ package com.hazebyte.crate.api;
 import com.hazebyte.crate.api.claim.ClaimRegistrar;
 import com.hazebyte.crate.api.crate.BlockCrateRegistrar;
 import com.hazebyte.crate.api.crate.CrateRegistrar;
+import com.hazebyte.crate.api.crate.NpcCrateRegistrar;
 
 import java.io.File;
 
@@ -25,6 +26,11 @@ public class CrateAPI {
 
     public static ClaimRegistrar getClaimRegistrar() {
         return getInstance().getClaimRegistrar();
+    }
+
+    /** @since 2.4.0 */
+    public static NpcCrateRegistrar getNpcCrateRegistrar() {
+        return getInstance().getNpcCrateRegistrar();
     }
 
     public static boolean hasImplementation() {

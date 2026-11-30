@@ -14,9 +14,7 @@ import com.hazebyte.crate.cratereloaded.util.MoreObjects;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -182,30 +180,10 @@ public class RightClickListener implements Listener {
     }
 
     private void openConfirmationMenuOrCrate(Crate crate, Player player, Location location, ItemStack item) {
-        if (crate.hasConfirmationToggle()) {
-            crateHandler.openConfirmationPage(crate, player, location);
-        } else {
-            Map<String, Object> settings = new HashMap<String, Object>() {
-                {
-                    put("itemToRemove", item);
-                }
-            };
-            crateHandler.open(crate, player, location, settings);
-        }
+        CrateOpening.openOrConfirm(crateHandler, crate, player, location, item);
     }
 
     private boolean isRateLimitExceeded(Player player) {
-        if (CorePlugin.getJavaPluginComponent().getRateLimitManagerComponent().isRateLimited(player.getUniqueId())) {
-            double timeLeft = ((double) CorePlugin.getJavaPluginComponent()
-                            .getRateLimitManagerComponent()
-                            .getMillisTilRateIsLifted(player.getUniqueId()))
-                    / 1000;
-            String message = CorePlugin.getPlugin().getMessage("core.cooldown");
-            Messenger.tell(player, message.replace("{cooldown}", String.format("%.2f", timeLeft)));
-            return true;
-        } else {
-            CorePlugin.getJavaPluginComponent().getRateLimitManagerComponent().request(player.getUniqueId());
-        }
-        return false;
+        return CrateOpening.isRateLimitExceeded(player);
     }
 }

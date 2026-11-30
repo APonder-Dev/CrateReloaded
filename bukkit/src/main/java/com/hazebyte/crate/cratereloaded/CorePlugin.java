@@ -7,6 +7,7 @@ import com.hazebyte.crate.api.ServerVersion;
 import com.hazebyte.crate.api.claim.ClaimRegistrar;
 import com.hazebyte.crate.api.crate.BlockCrateRegistrar;
 import com.hazebyte.crate.api.crate.CrateRegistrar;
+import com.hazebyte.crate.api.crate.NpcCrateRegistrar;
 import com.hazebyte.crate.api.event.ClaimGiveEvent;
 import com.hazebyte.crate.api.event.PluginReadyEvent;
 import com.hazebyte.crate.api.util.Messenger;
@@ -19,10 +20,15 @@ import com.hazebyte.crate.cratereloaded.crate.BlockCrateHandler;
 import com.hazebyte.crate.cratereloaded.crate.CrateHandler;
 import com.hazebyte.crate.cratereloaded.crate.OpeningLedger;
 import com.hazebyte.crate.cratereloaded.crate.animation.Animation;
+import com.hazebyte.crate.cratereloaded.crate.npc.NpcCrateHandler;
+import com.hazebyte.crate.cratereloaded.crate.npc.NpcCrateInteraction;
+import com.hazebyte.crate.cratereloaded.crate.npc.NpcHook;
+import com.hazebyte.crate.cratereloaded.crate.npc.citizens.CitizensNpcHook;
 import com.hazebyte.crate.cratereloaded.dagger.DaggerJavaPluginComponent;
 import com.hazebyte.crate.cratereloaded.dagger.JavaPluginComponent;
 import com.hazebyte.crate.cratereloaded.listener.ListenerManager;
 import com.hazebyte.crate.cratereloaded.listener.original.WorldLoadListener;
+import com.hazebyte.crate.cratereloaded.listener.resolver.CitizenResolver;
 import com.hazebyte.crate.cratereloaded.locale.Locales;
 import com.hazebyte.crate.cratereloaded.metric.CrateMetrics;
 import com.hazebyte.crate.cratereloaded.model.mapper.CrateMapper;
@@ -42,7 +48,9 @@ import com.hazebyte.crate.logger.JSONFormatter;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.logging.FileHandler;
 import java.util.logging.Formatter;
 import java.util.logging.Handler;
@@ -110,6 +118,12 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
     /** Handler for managing block-based crates */
     private BlockCrateHandler blockCrateHandler;
 
+    /** Crates bound to NPCs (npcs.yml); clicks are handled only when Citizens is enabled */
+    private NpcCrateHandler npcCrateHandler;
+
+    /** The NPC plugin NPC crates use (Citizens), or null when there is none */
+    private NpcHook npcHook;
+
     /** Manager for plugin event listeners */
     private ListenerManager listenerHandler;
 
@@ -125,8 +139,8 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
     /** Localization manager for plugin messages */
     private Locales locale;
 
-    /** Metrics collector for plugin usage statistics */
-    private Metrics metrics;
+    /** bStats collectors, one per listing (the original plugin's and this fork's) */
+    private final List<Metrics> metrics = new ArrayList<>();
 
     /** Component for accessing plugin settings from configuration */
     private FilePluginSettingComponentImpl settings;
@@ -215,6 +229,43 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
     private void registerLocale() {
         locale = new Locales(this);
         locale.loadLanguages();
+    }
+
+    /** The old CrateReloadedNPC add-on: NPC crates stay off while it is installed, so clicks aren't handled twice. */
+    public boolean isLegacyNpcAddonEnabled() {
+        return getServer().getPluginManager().isPluginEnabled("CrateReloadedNPC");
+    }
+
+    /**
+     * Connects NPC crates to Citizens when it is enabled. Only here is the Citizens hook created, so servers without
+     * Citizens never load a Citizens class.
+     */
+    private void registerNpcHook() {
+        npcHook = null;
+        npcCrateHandler.setAvailable(false);
+        if (!new CitizenResolver().resolve()) {
+            return;
+        }
+        if (isLegacyNpcAddonEnabled()) {
+            getLogger()
+                    .warning("NPC crates are now built into CrateReloaded, so the CrateReloadedNPC add-on is no longer"
+                            + " needed. Remove it and restart: its NPC crates are then imported into npcs.yml.");
+            return;
+        }
+        CitizensNpcHook hook =
+                new CitizensNpcHook(new NpcCrateInteraction(this::getCrateRegistrar, npcCrateHandler, getSettings()));
+        getServer().getPluginManager().registerEvents(hook, this);
+        npcHook = hook;
+        npcCrateHandler.setAvailable(true);
+        getLogger()
+                .info(String.format(
+                        "Citizens found: NPC crates enabled (%d NPC(s) with crates).",
+                        npcCrateHandler.getNpcs().size()));
+    }
+
+    /** @return the NPC plugin NPC crates use, or null when Citizens isn't enabled */
+    public NpcHook getNpcHook() {
+        return npcHook;
     }
 
     /**
@@ -324,7 +375,8 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
         // WARNING: Setting static references to null can cause NPEs in async tasks
         // that are still running. The @Deprecated getters now throw IllegalStateException
         // to fail-fast instead of silently returning null.
-        metrics = null;
+        metrics.forEach(Metrics::shutdown); // otherwise each timer thread lingers until its next run
+        metrics.clear();
         plugin = null;
         javaPluginComponent = null;
         commandHandler = null;
@@ -404,7 +456,8 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
             // Set up localization and metrics if not in mock mode
             if (!getServerVersion().isMockServer()) {
                 registerLocale(); // TODO: Review
-                metrics = new CrateMetrics(this);
+                metrics.add(new CrateMetrics(this, CrateMetrics.ORIGINAL_SERVICE_ID));
+                metrics.add(new CrateMetrics(this, CrateMetrics.FORK_SERVICE_ID));
             }
 
             // Register service providers
@@ -414,7 +467,10 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
             // Initialize handlers via DI
             crateHandler = javaPluginComponent.getCrateHandler();
             blockCrateHandler = javaPluginComponent.getBlockCrateHandler();
+            npcCrateHandler = new NpcCrateHandler(
+                    this::getCrateRegistrar, getDataFolder(), getLogger(), !isLegacyNpcAddonEnabled());
             listenerHandler = javaPluginComponent.getListenerManager();
+            registerNpcHook();
 
             // Set up command handler
             commandHandler = new CrateCommandManager(this);
@@ -492,6 +548,11 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
      */
     public BlockCrateRegistrar getBlockCrateRegistrar() {
         return blockCrateHandler;
+    }
+
+    @Override
+    public NpcCrateRegistrar getNpcCrateRegistrar() {
+        return npcCrateHandler;
     }
 
     /**

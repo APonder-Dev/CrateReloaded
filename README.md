@@ -9,10 +9,10 @@
 [![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2025-blue.svg)](#build-families)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa.svg?logo=githubsponsors)](https://github.com/sponsors/APonder-Dev)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-ffdd00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/aponder.dev)
 
 A crate plugin for Paper servers: key, mystery and supply crates with animated openings (CSGO, Roulette and
-more), weighted rewards, previews, holograms and a claim system for rewards that can't be delivered right away.
+more), weighted rewards, previews, holograms, NPC crates (with Citizens) and a claim system for rewards that can't be
+delivered right away. Other plugins can build on it through the [developer API](https://github.com/APonder-Dev/CrateReloaded/wiki/Developer-API).
 
 This is a maintained modernization of [Hazebyte's CrateReloaded](https://github.com/Hazebyte/CratePlugin), built on
 the [Fruit-Servers fork](https://github.com/Fruit-Servers/CratePlugin). It keeps the plugin name, commands, data
@@ -106,8 +106,18 @@ Everyone is welcome to help: answering questions, improving the wiki, translatin
 ## Supporting the project
 
 CrateReloaded is free and open source. If it helps your server, you can support its development through
-[GitHub Sponsors](https://github.com/sponsors/APonder-Dev) or [Buy Me a Coffee](https://buymeacoffee.com/aponder.dev). Every contribution helps keep it updated for new
+[GitHub Sponsors](https://github.com/sponsors/APonder-Dev). Every contribution helps keep it updated for new
 Minecraft versions.
+
+## Usage statistics
+
+CrateReloaded reports anonymous usage statistics to bStats: server and player counts, how many crates and rewards
+are set up, and which crate types and animations are used. The same data goes to this fork's page,
+[CrateReloaded-Ext](https://bstats.org/plugin/bukkit/CrateReloaded-Ext/35751), and to the original plugin's page,
+[CrateReloaded](https://bstats.org/plugin/bukkit/CrateReloaded/1661), so the original's long-running history continues.
+Server owners can turn this off for every plugin by setting `enabled: false` in `plugins/bStats/config.yml`.
+
+[![bStats](https://bstats.org/signatures/bukkit/CrateReloaded-Ext.svg)](https://bstats.org/plugin/bukkit/CrateReloaded-Ext/35751)
 
 ## Building from source
 

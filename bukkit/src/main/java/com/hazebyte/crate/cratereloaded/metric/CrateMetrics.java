@@ -18,8 +18,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class CrateMetrics extends Metrics {
 
-    public CrateMetrics(JavaPlugin plugin) {
-        super(plugin, 1661);
+    /** The original plugin's listing: https://bstats.org/plugin/bukkit/CrateReloaded/1661 */
+    public static final int ORIGINAL_SERVICE_ID = 1661;
+
+    /** This fork's listing: https://bstats.org/plugin/bukkit/CrateReloaded-Ext/35751 */
+    public static final int FORK_SERVICE_ID = 35751;
+
+    public CrateMetrics(JavaPlugin plugin, int serviceId) {
+        super(plugin, serviceId);
 
         addCharts();
     }

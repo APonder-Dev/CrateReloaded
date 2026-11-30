@@ -283,6 +283,24 @@ public class CrateCommand extends BaseCommand {
         component.giveCrateToAllOnlinePlayers(sender, crate, amount, !isOnline);
     }
 
+    @Subcommand("set npc")
+    @CommandPermission("cr.npc.set")
+    @CommandCompletion("@keys @npcs")
+    @Syntax("<crate>[,<crate>...] [<id>[,<id>...]]")
+    @Description("Sets crates on NPCs (the NPC selected with /npc select if no id is given)")
+    public void onSetNpc(CommandSender sender, String crateNames, @Optional String npcIds) {
+        new NpcCrateCommands(plugin).set(sender, npcIds, crateNames);
+    }
+
+    @Subcommand("remove npc")
+    @CommandPermission("cr.npc.remove")
+    @CommandCompletion("@keys @npcs")
+    @Syntax("<crate>[,<crate>...] [<id>[,<id>...]]")
+    @Description("Removes crates from NPCs (the NPC selected with /npc select if no id is given)")
+    public void onRemoveNpc(CommandSender sender, String crateNames, @Optional String npcIds) {
+        new NpcCrateCommands(plugin).remove(sender, npcIds, crateNames);
+    }
+
     @Subcommand("set")
     @CommandPermission("cr.block.set")
     @CommandCompletion("@keys")

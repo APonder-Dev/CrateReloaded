@@ -2,21 +2,29 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.hazebyte</groupId>
   <artifactId>CrateReloadedAPI</artifactId>
-  <version>2.2.1</version>
+  <version>2.4.0</version>
+
+  <name>CrateReloadedAPI</name>
+  <description>Developer API for the CrateReloaded crate plugin: crates, block and NPC crates, claims and events.</description>
+  <url>https://github.com/APonder-Dev/CrateReloaded</url>
+
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+
+  <scm>
+    <url>https://github.com/APonder-Dev/CrateReloaded</url>
+    <connection>scm:git:https://github.com/APonder-Dev/CrateReloaded.git</connection>
+  </scm>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
   </properties>
-
-  <distributionManagement>
-    <repository>
-      <id>hazebyte</id>
-      <name>Maven Repository</name>
-      <url>https://m2.hazebyte.com/repository/maven_releases/</url>
-    </repository>
-  </distributionManagement>
 
   <repositories>
     <repository>
@@ -34,12 +42,8 @@
       <groupId>org.spigotmc</groupId>
       <artifactId>spigot-api</artifactId>
       <version>1.19.1-R0.1-SNAPSHOT</version>
-    </dependency>
-    <dependency>
-      <groupId>com.elmakers.mine.bukkit</groupId>
-      <artifactId>EffectLib</artifactId>
-      <version>10.3</version>
-      <scope>compile</scope>
+      <!-- The server provides it; keeps it out of the dependencies of plugins that use the API. -->
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>me.clip</groupId>
@@ -92,12 +96,36 @@
         <artifactId>maven-project-info-reports-plugin</artifactId>
         <version>3.0.0</version>
       </plugin>
+      <!-- Source and javadoc jars, so IDEs show the API's documentation (JitPack serves both). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <goals>
+              <goal>jar-no-fork</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.11.2</version>
         <configuration>
           <additionalOptions>-Xdoclint:none</additionalOptions>
+          <quiet>true</quiet>
         </configuration>
+        <executions>
+          <execution>
+            <id>attach-javadocs</id>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

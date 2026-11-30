@@ -48,6 +48,11 @@
 
   <repositories>
     <repository>
+      <id>citizens</id>
+      <name>Citizens - https://citizensnpcs.co/</name>
+      <url>https://maven.citizensnpcs.co/repo</url>
+    </repository>
+    <repository>
       <id>aikar</id>
       <name>ACF - https://github.com/aikar/commands</name>
       <url>https://repo.aikar.co/content/groups/aikar/</url>

@@ -12,6 +12,7 @@ import com.hazebyte.crate.cratereloaded.cmd.context.CrateResolver;
 import com.hazebyte.crate.cratereloaded.cmd.context.OfflinePlayerResolver;
 import com.hazebyte.crate.cratereloaded.cmd.context.TruthyResolver;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.stream.Collectors;
 import org.bukkit.OfflinePlayer;
 
@@ -54,6 +55,14 @@ public class CrateCommandManager extends BukkitCommandManager {
                                 .collect(Collectors.toSet())));
         getCommandCompletions().registerCompletion("status", (c) -> Arrays.asList("online", "offline"));
         getCommandCompletions().registerCompletion("target", new PlayerCameraCoordinateCompletion());
+        getCommandCompletions()
+                .registerCompletion(
+                        "npcs",
+                        (c) -> plugin.getNpcHook() == null
+                                ? Collections.emptyList()
+                                : plugin.getNpcHook().all().stream()
+                                        .map(npc -> String.valueOf(npc.getId()))
+                                        .collect(Collectors.toList()));
     }
 
     private void registerCommand() {
@@ -61,6 +70,10 @@ public class CrateCommandManager extends BukkitCommandManager {
             sender.sendMessage(MessageType.ERROR, MessageKeys.ERROR_GENERIC_LOGGED);
             return true;
         }));
+        // The old CrateReloadedNPC add-on registers /cnpc itself; while it is installed, NPC crates stay off.
+        if (!plugin.isLegacyNpcAddonEnabled()) {
+            registerCommand(new NpcCrateCommand(new NpcCrateCommands(plugin)));
+        }
     }
 
     private void registerExceptionHandler() {

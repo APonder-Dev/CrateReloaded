@@ -4,7 +4,26 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
 
 ## [Unreleased]
 
+### Added
+- NPC crates are built in. With [Citizens](https://www.spigotmc.org/resources/citizens.13811/) installed, right-click
+  an NPC with a crate's key to open it and left-click to preview, the same as a crate block. Set them up with the
+  commands of the old CrateReloadedNPC add-on, `/cnpc set|remove <id>[,<id>...] <crate>[,<crate>...]`, plus
+  `/cnpc list` and `/crate set|remove npc <crate> [id]` (`cr.npc.set`, `cr.npc.remove`, `cr.npc.list`). NPC crates
+  are saved in `npcs.yml`. The add-on is no longer needed: remove it, and its NPC crates are imported on the next
+  start. See the wiki's NPC Crates page.
+- Developer API: `CrateAPI.getNpcCrateRegistrar()` and the cancellable `CrateNpcInteractEvent`.
+- The developer API is published through JitPack (`com.github.APonder-Dev:CrateReloaded`), with sources and javadoc.
+  Its version is now 2.4.0, and it no longer adds Spigot API or EffectLib to the plugins that use it.
+
+### Changed
+- bStats usage statistics now also go to this fork's own page,
+  [CrateReloaded-Ext](https://bstats.org/plugin/bukkit/CrateReloaded-Ext/35751), alongside the original plugin's
+  [CrateReloaded](https://bstats.org/plugin/bukkit/CrateReloaded/1661) page. Opting out works as before, through
+  `plugins/bStats/config.yml`.
+
 ### Fixed
+- bStats is now shut down when the plugin is disabled. Before, its timer thread stayed alive after a disable or
+  `/reload` until its next scheduled run noticed the plugin was off.
 - Animated crates: the prize saved when an opening starts (paid if the player leaves, is kicked or the server stops)
   is now the reward the animation lands on. It used to be a separate roll, so a player who saw a poor result coming,
   or already landed, could disconnect before delivery and get a different reward instead.
