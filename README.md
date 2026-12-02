@@ -5,12 +5,12 @@
 > [Hazebyte/CrateReloaded](https://github.com/Hazebyte/CrateReloaded/issues).
 
 [![Version](https://img.shields.io/badge/version-2.4.1-green.svg)](CHANGELOG.md)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20%7C%201.21%20%7C%2026.x-orange.svg)](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)
-[![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2025-blue.svg)](#build-families)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8%20%E2%80%93%2026.x-orange.svg)](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)
+[![Java](https://img.shields.io/badge/Java-8%2B-blue.svg)](#which-jar-do-i-need)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa.svg?logo=githubsponsors)](https://github.com/sponsors/APonder-Dev)
 
-A crate plugin for Paper servers: key, mystery and supply crates with animated openings (CSGO, Roulette and
+A crate plugin for Paper and Spigot servers, Minecraft 1.8.8 to 26.x: key, mystery and supply crates with animated openings (CSGO, Roulette and
 more), weighted rewards, previews, holograms, NPC crates (with Citizens) and a claim system for rewards that can't be
 delivered right away. Other plugins can build on it through the [developer API](https://github.com/APonder-Dev/CrateReloaded/wiki/Developer-API).
 
@@ -22,28 +22,23 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 ## Which jar do I need?
 
-One source tree builds three jars. Install **one** of them, for your server's Minecraft line:
+From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.1.jar`. It runs on Paper and Spigot from
+Minecraft 1.8.8 to 26.3, on whatever Java your server already uses (8 or newer). Holograms work with
+DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
 
-| Server | Jar | Java on the server |
-|---|---|---|
-| Minecraft 26.1 – 26.3 | `CrateReloaded-2.4.1-mc26.jar` | 25 |
-| Minecraft 1.21 – 1.21.11 | `CrateReloaded-2.4.1-mc121.jar` | 21 |
-| Minecraft 1.20.1 – 1.20.6 | `CrateReloaded-2.4.1-mc120.jar` | 17 (21 for 1.20.5+) |
-
-If you install the wrong one, the plugin says which jar you need and disables itself. Start the server with
-`-Dcratereloaded.allowUnsupportedVersion=true` to override this. Older versions (1.19.4 and below) are not
-supported.
+On Minecraft 1.8 there is no particle API, so particle effects are skipped; crate sounds and the other
+particle-free effects still play. Servers newer than 26.3 start with a warning that the version is untested.
 
 ### Tested status
 
 | Version | Status |
 |---|---|
-| Paper 1.20.4, 1.21.11, 26.1.2 | **Supported with limitations**: passed in-game tests (crate openings of every type, an attempt to take items from an animation, quitting mid-animation, offline gives) |
-| Paper 26.3 | Experimental: starts, loads crates and reloads cleanly; not yet played in game |
-| Other 1.20.x / 1.21.x / 26.x releases | Not yet tested; the jar is compiled against the lowest API of its family |
-| Spigot | Not yet tested |
+| Paper 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 | 2.4.1 universal jar: starts, loads crates, binds a crate block, runs commands and reloads cleanly, with HolographicDisplays 2.x/3.x or DecentHolograms |
+| Spigot 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 | Same as above |
+| Paper 1.20.4, 1.21.11, 26.1.2 | Also passed in-game tests on the 2.4.0 per-version jars (crate openings of every type, an attempt to take items from an animation, quitting mid-animation, offline gives) |
+| Other versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 and 26.3 APIs |
 
-Details and known gaps: [Compatibility](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility).
+The 2.4.1 universal jar has not been played in game yet. Details and known gaps: [Compatibility](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility).
 
 ---
 
@@ -121,41 +116,38 @@ Server owners can turn this off for every plugin by setting `enabled: false` in 
 
 ## Building from source
 
-### Build families
-
-| Profile | Java bytecode | Compiled against | Tests |
-|---|---|---|---|
-| `mc26` (default) | 25 | Paper API 26.3 (build 249; also compile-checked against build 261) | MockBukkit v26.3 |
-| `mc121` | 21 | Paper API 1.21.1 | MockBukkit v1.21, run against the 1.21.11 API |
-| `mc120` | 17 | Paper API 1.20.1 | unit tests only (no MockBukkit 4.x exists for 1.20) |
-
 ### Requirements
 
 - Maven 3.9+
-- The JDK for the family you build: 25 (`mc26`), 21 (`mc121`) or 17 (`mc120`)
-- Python 3 for the bytecode check (optional)
+- JDK 25 (the jar is Java 8 bytecode; its FancyHolograms support is compiled for Java 21)
+- Python 3 for the checks below (optional)
 
-### Build a jar
-
-```bash
-mvn verify                # mc26 (JDK 25), with tests
-mvn package -Pmc121       # 1.21 jar (JDK 21)
-mvn package -Pmc120       # 1.20 jar (JDK 17)
-```
-
-Each family (and Paper API version) compiles into its own folders under `target/`, so switching `-P` without
-`clean` never reuses classes built for another family.
-
-The jar is written to `bukkit/target/CrateReloaded-<version>-<family>.jar`. To confirm it loads on the family's
-Java version (bundled libraries included), run:
+### Build the jar
 
 ```bash
-python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.1-mc121.jar 21
+mvn -Puniversal package
 ```
 
-The 1.21 test suite needs the newest 1.21 API at test time:
-`mvn -Pmc121 verify -Dpaper.api.version=1.21.11-R0.1-SNAPSHOT -Deffectlib.paper.api.version=1.21.11-R0.1-SNAPSHOT`.
-CI runs the lint, all three test suites and all three builds on every push and pull request.
+The jar is written to `bukkit/target/CrateReloaded-<version>.jar`. To confirm it loads on Java 8 (bundled libraries
+included), run:
+
+```bash
+python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.1.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
+```
+
+### Tests
+
+The plugin's tests need MockBukkit, which exists for 1.21+ only, so they run with the universal jar's classes on
+the 1.21.11 and 26.3 APIs (after `mvn -Puniversal install`):
+
+```bash
+scripts/cross-version-test.sh mc121 1.21.11-R0.1-SNAPSHOT -Deffectlib.paper.api.version=1.21.11-R0.1-SNAPSHOT  # JDK 21
+scripts/cross-version-test.sh mc26 26.3.build.249-stable                                                       # JDK 25
+```
+
+Older versions are covered by `scripts/api-scan.py`, which checks every server-API reference in the jar against
+each version's API (see [Building from Source](https://github.com/APonder-Dev/CrateReloaded/wiki/Building-from-Source)). The `mc26`, `mc121` and `mc120` profiles still build per-version jars and
+run their own test suites. CI runs the lint, the tests and the universal jar checks on every push and pull request.
 
 ### Code style
 

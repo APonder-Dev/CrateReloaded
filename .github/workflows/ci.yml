@@ -48,46 +48,8 @@ jobs:
       - name: Test with maven
         run: mvn -B -P${{ matrix.family }} verify ${{ matrix.args }} --file pom.xml
 
-  build:
-    needs: [lint, test]
-    name: Build (${{ matrix.family }})
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - family: mc26
-            java: 25
-          - family: mc121
-            java: 21
-          - family: mc120
-            java: 17
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          java-version: ${{ matrix.java }}
-          distribution: 'temurin'
-          cache: maven
-
-      - name: Build with maven
-        run: mvn -B -P${{ matrix.family }} package -DskipTests --file pom.xml
-
-      - name: Check bytecode level
-        run: python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-*-${{ matrix.family }}.jar ${{ matrix.java }}
-
-      - name: Copy build artifacts
-        run: mkdir staging && cp bukkit/target/CrateReloaded-*-${{ matrix.family }}.jar staging
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CrateReloaded-${{ matrix.family }}
-          path: staging
-          retention-days: 7
-
   universal:
-    needs: [lint]
+    needs: [lint, test]
     name: Universal jar (1.8.8 - 26.x)
     runs-on: ubuntu-latest
     steps:

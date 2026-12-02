@@ -2,12 +2,24 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
-## [2.4.1] — Unreleased
+## [2.4.1] — 2026-12-01
+
+**One jar for every version:** `CrateReloaded-2.4.1.jar` runs on Paper and Spigot from Minecraft 1.8.8 to 26.3, on
+Java 8 or newer. It replaces the three per-version jars of 2.4.0 (mc26, mc121, mc120).
 
 The 2.4.0 downloads were replaced on 2026-11-27 and 2026-11-29 with builds that already contain most of these
 changes. 2.4.1 is the first tagged release with all of them (and the first that JitPack can build by tag).
 
 ### Added
+- Minecraft 1.8.8 – 1.20 and Spigot support, through the single universal jar. Where an API changed between
+  versions (inventory views, sounds, chat components, potions before 1.9, unbreakable items, skull textures,
+  enchantment and potion-effect names) the plugin picks the right one at runtime. Names are mapped with the bundled
+  [XSeries](https://github.com/CryptoMorin/XSeries) (MIT).
+- HolographicDisplays is supported again, both 2.x and 3.x, next to DecentHolograms, FancyHolograms and CMI. When
+  the configured hologram plugin is missing, the first installed one of DecentHolograms, HolographicDisplays,
+  FancyHolograms and CMI is used. FancyHolograms is only used on Java 21+ (it needs Java 21 itself).
+- On Minecraft 1.8 (no particle API) particle effects are skipped with one log line; sound, firework, jump, turn,
+  sky rocket and bleed effects still play.
 - NPC crates are built in. With [Citizens](https://www.spigotmc.org/resources/citizens.13811/) installed, right-click
   an NPC with a crate's key to open it and left-click to preview, the same as a crate block. Set them up with the
   commands of the old CrateReloadedNPC add-on, `/cnpc set|remove <id>[,<id>...] <crate>[,<crate>...]`, plus
@@ -42,7 +54,7 @@ changes. 2.4.1 is the first tagged release with all of them (and the first that 
 - `/crate reload` and plugin disable close open crate GUIs, so no player is left in a frozen animation or dead menu.
   Disabling an unrelated plugin no longer closes everyone's crate GUIs.
 - If `hologram-plugin` names a plugin that is not available (e.g. `HolographicDisplays` from an older config),
-  CrateReloaded uses an installed supported one (DecentHolograms, FancyHolograms, CMI) and logs a warning, instead
+  CrateReloaded uses an installed supported one and logs a warning, instead
   of showing no holograms. `none` still turns holograms off.
 - Claims of offline players could not be read: the owner was looked up among online players only, so every read
   failed with "Unable to parse claim data" (a plugin viewing an offline player's claims saw none). The data on disk
@@ -69,6 +81,9 @@ changes. 2.4.1 is the first tagged release with all of them (and the first that 
   in the jar as `LICENSE`. The `api` module and the bundled EffectLib stay MIT.
 
 ### Build
+- `mvn -Puniversal package` builds the universal jar. CI builds it, checks every class loads on Java 8, runs the
+  plugin's tests with its classes on the 1.21.11 and 26.3 APIs, and checks its server-API use against the Spigot and
+  Paper APIs from 1.8.8 to 26.3 (`scripts/api-scan.py`).
 - Each build family and Paper API version compiles into its own folders under `target/`, and jars are always
   rebuilt. Switching `-P<family>` without `mvn clean` used to reuse classes compiled for the previous family (for
   example a Java 17 EffectLib in an mc26 build), which failed only at run time.

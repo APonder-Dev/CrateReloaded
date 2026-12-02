@@ -18,7 +18,7 @@ public final class BuildFamily {
     /** JVM flag that lets the plugin start on a version line it was not built for. */
     public static final String ALLOW_UNSUPPORTED_PROPERTY = "cratereloaded.allowUnsupportedVersion";
 
-    /** The single jar for every supported line (prototype). */
+    /** The single jar for every supported line, 1.8.8 - 26.x. */
     public static final String UNIVERSAL = "universal";
 
     private final String family;
