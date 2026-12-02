@@ -27,8 +27,8 @@ this module). Depend on it with `provided` scope; the CrateReloaded plugin suppl
 ```
 
 Gradle: `compileOnly("com.github.APonder-Dev:CrateReloaded:main-SNAPSHOT")` with `maven("https://jitpack.io")`.
-`main-SNAPSHOT` is the latest `main`; a commit hash pins a version. To build it yourself, run
-`mvn -f api/pom.xml install` and use `com.hazebyte:CrateReloadedAPI:2.4.0`.
+`main-SNAPSHOT` is the latest `main`; a release tag (from `v2.4.1` on) or a commit hash pins a version. To build it yourself, run
+`mvn -f api/pom.xml install` and use `com.hazebyte:CrateReloadedAPI:2.4.1`.
 
 Add `softdepend: [CrateReloaded]` (or `depend`) to your `plugin.yml`.
 

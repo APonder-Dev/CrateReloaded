@@ -1,5 +1,6 @@
 package com.hazebyte.crate.cratereloaded.menu;
 
+import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -87,11 +88,12 @@ public class Menu {
             return;
         }
 
-        if (player.getOpenInventory().getTopInventory() == null) {
+        if (InventoryViews.getTopInventory(player.getOpenInventory()) == null) {
             return;
         }
 
-        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
+        InventoryHolder holder =
+                InventoryViews.getTopInventory(player.getOpenInventory()).getHolder();
 
         if (holder instanceof MenuHolder) {
             MenuHolder menuHolder = (MenuHolder) holder;
@@ -103,7 +105,7 @@ public class Menu {
 
     public void update(Player player) {
         if (player.getOpenInventory() != null) {
-            Inventory inventory = player.getOpenInventory().getTopInventory();
+            Inventory inventory = InventoryViews.getTopInventory(player.getOpenInventory());
             if (inventory.getHolder() instanceof MenuHolder
                     && ((MenuHolder) inventory.getHolder()).getMenu().equals(this)) {
                 apply(inventory, player);

@@ -15,6 +15,7 @@ import com.hazebyte.crate.cratereloaded.claim.ClaimManager;
 import com.hazebyte.crate.cratereloaded.claim.CrateClaim;
 import com.hazebyte.crate.cratereloaded.cmd.CrateCommandManager;
 import com.hazebyte.crate.cratereloaded.compat.BuildFamily;
+import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
 import com.hazebyte.crate.cratereloaded.component.impl.FilePluginSettingComponentImpl;
 import com.hazebyte.crate.cratereloaded.crate.BlockCrateHandler;
 import com.hazebyte.crate.cratereloaded.crate.CrateHandler;
@@ -387,7 +388,7 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
         Animation.clearTracked(); // or the legacy animation reopens its inventory on close
         for (org.bukkit.entity.Player player : Bukkit.getOnlinePlayers()) {
             org.bukkit.inventory.InventoryView view = player.getOpenInventory();
-            org.bukkit.inventory.Inventory top = view == null ? null : view.getTopInventory();
+            org.bukkit.inventory.Inventory top = view == null ? null : InventoryViews.getTopInventory(view);
             if (top == null) {
                 continue;
             }
@@ -711,7 +712,7 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
         String preference = CorePlugin.getPlugin().getSettings().getHologramPluginPreference();
         HologramProvider provider = (HologramProvider) getProvider(selector, preference);
 
-        // An unavailable choice (e.g. 'HolographicDisplays' from an old config, or a plugin that was removed) used to
+        // An unavailable choice (a hologram plugin that isn't installed, or that this server can't run) used to
         // mean no holograms at all. Use a supported hologram plugin that is installed instead, and say so.
         if (provider instanceof com.hazebyte.crate.cratereloaded.provider.holographic.none.NoHologramProvider
                 && !HologramProviderSelector.NONE.equalsIgnoreCase(preference)) {

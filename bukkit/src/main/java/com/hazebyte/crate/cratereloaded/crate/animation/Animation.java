@@ -6,6 +6,7 @@ import com.hazebyte.crate.api.crate.reward.Reward;
 import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.api.exception.AnimationException;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.OpeningLedger;
 import com.hazebyte.crate.cratereloaded.menu.Size;
@@ -120,8 +121,8 @@ public abstract class Animation {
     private static boolean isViewingAnimation(Player player) {
         InventoryView view = player.getOpenInventory();
         return view != null
-                && view.getTopInventory() != null
-                && view.getTopInventory().getHolder() instanceof AnimationHolder;
+                && InventoryViews.getTopInventory(view) != null
+                && InventoryViews.getTopInventory(view).getHolder() instanceof AnimationHolder;
     }
 
     // Called on plugin disable so cancelled tasks don't leave players flagged mid-animation

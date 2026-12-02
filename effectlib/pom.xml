@@ -18,6 +18,8 @@
     <!-- The jar has the same name in every build family; without this, a jar built for another family counted as
          up to date and was reused. -->
     <maven.jar.forceCreation>true</maven.jar.forceCreation>
+    <!-- Java release of the version-specific particle backends (Compatibility/*); the universal profile sets 8. -->
+    <effectlib.compat.release>17</effectlib.compat.release>
     <!-- The core follows the CrateReloaded build family (same profile ids as the root POM: mc26 / mc121 /
          mc120). The Compatibility backends always target Java 17 and are selected at runtime. -->
     <maven.compiler.release>25</maven.compiler.release>
@@ -40,6 +42,16 @@
       <id>mc120</id>
       <properties>
         <maven.compiler.release>17</maven.compiler.release>
+        <effectlib.paper.api.version>1.20.1-R0.1-SNAPSHOT</effectlib.paper.api.version>
+      </properties>
+    </profile>
+    <!-- Universal jar (Minecraft 1.8.8 - 26.x): Java 8 bytecode. The version-specific backends pick themselves at
+         runtime. -->
+    <profile>
+      <id>universal</id>
+      <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+        <effectlib.compat.release>8</effectlib.compat.release>
         <effectlib.paper.api.version>1.20.1-R0.1-SNAPSHOT</effectlib.paper.api.version>
       </properties>
     </profile>

@@ -4,7 +4,7 @@
 > [Fruit-Servers/CratePlugin](https://github.com/Fruit-Servers/CratePlugin) fork. Issue history:
 > [Hazebyte/CrateReloaded](https://github.com/Hazebyte/CrateReloaded/issues).
 
-[![Version](https://img.shields.io/badge/version-2.4.0-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.1-green.svg)](CHANGELOG.md)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20%7C%201.21%20%7C%2026.x-orange.svg)](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)
 [![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2025-blue.svg)](#build-families)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -26,9 +26,9 @@ One source tree builds three jars. Install **one** of them, for your server's Mi
 
 | Server | Jar | Java on the server |
 |---|---|---|
-| Minecraft 26.1 – 26.3 | `CrateReloaded-2.4.0-mc26.jar` | 25 |
-| Minecraft 1.21 – 1.21.11 | `CrateReloaded-2.4.0-mc121.jar` | 21 |
-| Minecraft 1.20.1 – 1.20.6 | `CrateReloaded-2.4.0-mc120.jar` | 17 (21 for 1.20.5+) |
+| Minecraft 26.1 – 26.3 | `CrateReloaded-2.4.1-mc26.jar` | 25 |
+| Minecraft 1.21 – 1.21.11 | `CrateReloaded-2.4.1-mc121.jar` | 21 |
+| Minecraft 1.20.1 – 1.20.6 | `CrateReloaded-2.4.1-mc120.jar` | 17 (21 for 1.20.5+) |
 
 If you install the wrong one, the plugin says which jar you need and disables itself. Start the server with
 `-Dcratereloaded.allowUnsupportedVersion=true` to override this. Older versions (1.19.4 and below) are not
@@ -150,7 +150,7 @@ The jar is written to `bukkit/target/CrateReloaded-<version>-<family>.jar`. To c
 Java version (bundled libraries included), run:
 
 ```bash
-python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.0-mc121.jar 21
+python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.1-mc121.jar 21
 ```
 
 The 1.21 test suite needs the newest 1.21 API at test time:

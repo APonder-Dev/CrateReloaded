@@ -163,14 +163,34 @@ public class ItemBuilder {
     return this;
   }
 
-  @SuppressWarnings("deprecation")
+  /**
+   * Makes the item unbreakable. Uses {@code ItemMeta#setUnbreakable} (1.11+) or, before that,
+   * {@code ItemMeta#spigot().setUnbreakable} (Spigot 1.8 - 1.10). Both are looked up at runtime, so this works on
+   * every version; on a server with neither it does nothing.
+   */
   public ItemBuilder unbreakable(boolean unbreakable) {
     ItemMeta meta = itemStack.getItemMeta();
-    if (ServerVersion.getVersion().gte(ServerVersion.v1_9_R1)) {
-      meta.setUnbreakable(unbreakable);
-    }
+    setUnbreakable(meta, unbreakable);
     this.itemStack.setItemMeta(meta);
     return this;
+  }
+
+  private static void setUnbreakable(ItemMeta meta, boolean unbreakable) {
+    try {
+      ItemMeta.class.getMethod("setUnbreakable", boolean.class).invoke(meta, unbreakable);
+      return;
+    } catch (ReflectiveOperationException ignored) {
+      // Before 1.11: try the Spigot meta below.
+    }
+    try {
+      Object spigot = ItemMeta.class.getMethod("spigot").invoke(meta);
+      // Looked up on the public API type: the server's implementation class may not be public.
+      Class.forName("org.bukkit.inventory.meta.ItemMeta$Spigot")
+          .getMethod("setUnbreakable", boolean.class)
+          .invoke(spigot, unbreakable);
+    } catch (ReflectiveOperationException ignored) {
+      // Not supported on this server.
+    }
   }
 
   /**

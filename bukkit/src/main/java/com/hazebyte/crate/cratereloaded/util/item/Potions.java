@@ -1,9 +1,9 @@
 package com.hazebyte.crate.cratereloaded.util.item;
 
+import com.cryptomorin.xseries.XPotion;
 import com.hazebyte.crate.cratereloaded.util.format.Digits;
 import java.util.HashMap;
 import java.util.Map;
-import org.bukkit.NamespacedKey;
 import org.bukkit.potion.PotionEffectType;
 
 public class Potions {
@@ -54,15 +54,20 @@ public class Potions {
     }
 
     /**
-     * Maps a config alias to the effect with the given {@code minecraft:} key. Keys have been stable since
-     * 1.13, unlike the Bukkit constant names (renamed in 1.20.5), so the same lookup works on every build
-     * family. Effects this server does not have are skipped.
+     * Maps a config alias to the effect with the given name. XSeries knows the modern {@code minecraft:} names and
+     * the older Bukkit constants (renamed in 1.20.5) on every version from 1.8, so the same lookup works on any
+     * server. Effects this server does not have are skipped.
      */
     private static void put(String name, String key) {
-        PotionEffectType type = PotionEffectType.getByKey(NamespacedKey.minecraft(key));
+        PotionEffectType type = lookup(key);
         if (type != null) {
             POTIONS.put(name, type);
         }
+    }
+
+    /** The server's effect type for a modern or legacy name, or null. */
+    private static PotionEffectType lookup(String name) {
+        return XPotion.of(name).map(XPotion::getPotionEffectType).orElse(null);
     }
 
     public static PotionEffectType getByName(String string) {
@@ -75,6 +80,9 @@ public class Potions {
 
         if (potionEffectType == null) {
             potionEffectType = POTIONS.get(string.toLowerCase());
+        }
+        if (potionEffectType == null && !Digits.containsDigit(string)) {
+            potionEffectType = lookup(string);
         }
         return potionEffectType;
     }

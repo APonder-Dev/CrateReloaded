@@ -128,7 +128,7 @@ public class StringUtils {
     }
 
     public static BaseComponent[] formatString(CommandSender sender, String string) {
-        ComponentBuilder components = null;
+        List<BaseComponent> parts = new ArrayList<>();
         if (string.toLowerCase().startsWith("[format]: ")) {
             string = string.substring(9);
             for (String component : string.split(" ;; ")) {
@@ -182,16 +182,13 @@ public class StringUtils {
                 // whereby it compiles into one line via BaseComponent[].
                 // if the component exist, we just add to the component.
                 // think of it like "test :: hover :: click ".append("test2 :: hover2 :: click2")
-                if (components == null) {
-                    components = new ComponentBuilder(formatted);
-                } else {
-                    components.append(formatted);
-                }
+                // A list rather than ComponentBuilder(BaseComponent)/append(BaseComponent), which 1.8 lacks.
+                parts.add(formatted);
             }
         } else {
-            components = new ComponentBuilder(string);
+            return new ComponentBuilder(string).create();
         }
-        return components == null ? new ComponentBuilder("").create() : components.create();
+        return parts.isEmpty() ? new ComponentBuilder("").create() : parts.toArray(new BaseComponent[0]);
     }
 
     public static List<BaseComponent[]> formatStringList(CommandSender sender, List<String> components) {

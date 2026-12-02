@@ -85,3 +85,71 @@ jobs:
           name: CrateReloaded-${{ matrix.family }}
           path: staging
           retention-days: 7
+
+  universal:
+    needs: [lint]
+    name: Universal jar (1.8.8 - 26.x)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Java 21 runs the tests on the 1.21 API; Java 25 (listed last, so the default) builds the jar: its
+      # FancyHolograms classes are compiled for Java 21, everything else for Java 8.
+      - name: Set up JDKs
+        uses: actions/setup-java@v4
+        with:
+          java-version: |
+            21
+            25
+          distribution: 'temurin'
+          cache: maven
+
+      # Runs the API and common unit tests; the plugin's tests need MockBukkit (1.21+), so they run below.
+      - name: Build the universal jar
+        run: mvn -B -Puniversal install --file pom.xml
+
+      - name: Check bytecode level
+        run: >-
+          python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-*.jar 8
+          --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
+
+      # The universal jar is compiled against the 1.20.1 API: run the unit tests with its classes on the
+      # 1.21.11 and 26.3 APIs too.
+      - name: Tests on the 1.21.11 API
+        run: >-
+          JAVA_HOME="$JAVA_HOME_21_X64" scripts/cross-version-test.sh mc121 1.21.11-R0.1-SNAPSHOT
+          -Deffectlib.paper.api.version=1.21.11-R0.1-SNAPSHOT
+
+      - name: Tests on the 26.3 API
+        run: scripts/cross-version-test.sh mc26 26.3.build.249-stable
+
+      # Older servers can't run the unit tests (MockBukkit needs 1.21+), so check every API reference in the
+      # jar against each version's API instead.
+      - name: API scan, 1.8.8 to 26.3
+        run: |
+          set -e
+          JAR=$(ls bukkit/target/CrateReloaded-*.jar)
+          status=0
+          while read -r label coords; do
+            scripts/api-classpath.sh "$coords" "target/api-scan/cp-$label.txt"
+            python3 scripts/api-scan.py "$JAR" "target/api-scan/cp-$label.txt" "$label" scripts/api-scan-allow.txt || status=1
+          done <<'VERSIONS'
+          spigot-1.8.8 org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT
+          spigot-1.12.2 org.spigotmc:spigot-api:1.12.2-R0.1-SNAPSHOT
+          spigot-1.16.5 org.spigotmc:spigot-api:1.16.5-R0.1-SNAPSHOT
+          spigot-1.20.4 org.spigotmc:spigot-api:1.20.4-R0.1-SNAPSHOT
+          paper-1.20.4 io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT
+          spigot-1.21.11 org.spigotmc:spigot-api:1.21.11-R0.2-SNAPSHOT
+          paper-1.21.11 io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT
+          paper-26.3 io.papermc.paper:paper-api:26.3.build.249-stable
+          VERSIONS
+          exit $status
+
+      - name: Copy build artifacts
+        run: mkdir staging && cp bukkit/target/CrateReloaded-*.jar staging
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrateReloaded-universal
+          path: staging
+          retention-days: 7

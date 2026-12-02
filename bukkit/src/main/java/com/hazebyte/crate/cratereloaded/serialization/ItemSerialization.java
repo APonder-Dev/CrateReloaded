@@ -5,6 +5,7 @@ import static com.hazebyte.crate.cratereloaded.util.item.ItemParser.isTippedArro
 
 import com.hazebyte.crate.api.util.ItemBuilder;
 import com.hazebyte.crate.api.util.Messenger;
+import com.hazebyte.crate.cratereloaded.compat.PotionCompat;
 import com.hazebyte.crate.cratereloaded.util.StringUtils;
 import com.hazebyte.crate.cratereloaded.util.item.ItemUtil;
 import com.hazebyte.util.Mat;
@@ -18,7 +19,6 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionEffect;
 
 public class ItemSerialization {
@@ -99,21 +99,20 @@ public class ItemSerialization {
                 appendData(stringBuilder, EFFECT, effect.getType().getName());
                 appendData(stringBuilder, POWER, effect.getAmplifier());
                 appendData(stringBuilder, DURATION, effect.getDuration() / 20);
-                appendData(stringBuilder, SPLASH, itemStack.getType() == Material.SPLASH_POTION);
+                appendData(stringBuilder, SPLASH, PotionCompat.isSplash(itemStack));
             }
         } else { // This is a vanilla potion
             // A potion is extended if the time is increased from 45s to 1m 30s
             // A potion is upgraded if it is AMPLIFIER II instead of I
-            PotionData potionData = potionMeta.getBasePotionData();
-            if (potionData == null || potionData.getType().getEffectType() == null) {
+            PotionCompat.BasePotion base = PotionCompat.base(itemStack);
+            if (base == null) {
                 return; // water, awkward, mundane, ...: no effect to serialise
             }
-            appendData(
-                    stringBuilder, EFFECT, potionData.getType().getEffectType().getName());
-            appendData(stringBuilder, POWER, potionData.isUpgraded() ? 2 : 1);
+            appendData(stringBuilder, EFFECT, base.getEffectType().getName());
+            appendData(stringBuilder, POWER, base.isUpgraded() ? 2 : 1);
             // Seconds, like the custom-effect branch above: ItemParser multiplies DURATION by 20.
-            appendData(stringBuilder, DURATION, potionData.isExtended() ? 90 : 45);
-            appendData(stringBuilder, SPLASH, itemStack.getType() == Material.SPLASH_POTION);
+            appendData(stringBuilder, DURATION, base.isExtended() ? 90 : 45);
+            appendData(stringBuilder, SPLASH, PotionCompat.isSplash(itemStack));
         }
     }
 

@@ -39,6 +39,19 @@ class BuildFamilyTest {
     }
 
     @Test
+    void universal_runsOnEveryLineFromItsMinimum() {
+        BuildFamily universal = new BuildFamily(BuildFamily.UNIVERSAL, v("1.20.1"), v("26.3"));
+        Assertions.assertEquals(Verdict.SUPPORTED, universal.check(v("1.20.1")));
+        Assertions.assertEquals(Verdict.SUPPORTED, universal.check(v("1.21.11")));
+        Assertions.assertEquals(Verdict.SUPPORTED, universal.check(v("26.1.2")));
+        Assertions.assertEquals(Verdict.UNTESTED, universal.check(v("26.4")));
+        Assertions.assertEquals(Verdict.WRONG_ARTIFACT, universal.check(v("1.19.4")));
+        Assertions.assertTrue(universal
+                .describe(v("1.19.4"), Verdict.WRONG_ARTIFACT)
+                .contains("No CrateReloaded build supports this version."));
+    }
+
+    @Test
     void describe_namesTheRequiredArtifact() {
         BuildFamily mc120 = new BuildFamily("mc120", v("1.20.1"), v("1.20.6"));
         String message = mc120.describe(v("1.21.4"), Verdict.WRONG_ARTIFACT);
@@ -53,6 +66,8 @@ class BuildFamilyTest {
     void load_readsFilteredBuildProperties() {
         BuildFamily build = BuildFamily.load();
         Assertions.assertFalse(build.getFamily().startsWith("${"), "crate-build.properties was not filtered");
-        Assertions.assertTrue(build.getFamily().startsWith("mc"), build.getFamily());
+        Assertions.assertTrue(
+                build.getFamily().startsWith("mc") || build.getFamily().equals(BuildFamily.UNIVERSAL),
+                build.getFamily());
     }
 }

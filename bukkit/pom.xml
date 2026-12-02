@@ -5,7 +5,7 @@
   <parent>
     <artifactId>crate</artifactId>
     <groupId>com.hazebyte</groupId>
-    <version>2.4.0</version>
+    <version>2.4.1</version>
   </parent>
 
   <name>Bukkit</name>
@@ -45,6 +45,13 @@
       <groupId>co.aikar</groupId>
       <artifactId>acf-bukkit</artifactId>
       <version>0.5.1-SNAPSHOT</version>
+    </dependency>
+    <!-- Cross-version names for items, sounds, enchantments, potions, particles and skull textures (1.8 - latest).
+         MIT. Bundled and relocated below. -->
+    <dependency>
+      <groupId>com.github.cryptomorin</groupId>
+      <artifactId>XSeries</artifactId>
+      <version>14.0.0</version>
     </dependency>
     <dependency>
       <groupId>org.bstats</groupId>
@@ -90,7 +97,7 @@
     <dependency>
       <groupId>com.hazebyte</groupId>
       <artifactId>CrateReloadedAPI</artifactId>
-      <version>2.4.0</version>
+      <version>2.4.1</version>
     </dependency>
     <!-- Optional NPC crates. Citizens provides it at runtime; all Citizens code is in crate.npc.citizens, which is
          only loaded when Citizens is enabled. Java 8 bytecode, so every build family can compile against it. -->
@@ -98,6 +105,32 @@
       <groupId>net.citizensnpcs</groupId>
       <artifactId>citizensapi</artifactId>
       <version>2.0.44-SNAPSHOT</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- Optional HolographicDisplays support: the 2.x API (1.8 - 1.19 servers) and the 3.x API. The plugin provides
+         them at runtime; the provider for the installed one is picked by HologramProviderSelector. -->
+    <dependency>
+      <groupId>com.gmail.filoghost.holographicdisplays</groupId>
+      <artifactId>holographicdisplays-api</artifactId>
+      <version>2.4.9</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>me.filoghost.holographicdisplays</groupId>
+      <artifactId>holographicdisplays-api</artifactId>
+      <version>3.0.5</version>
       <scope>provided</scope>
       <exclusions>
         <exclusion>
@@ -148,7 +181,7 @@
   </dependencies>
 
   <build>
-    <finalName>CrateReloaded-${project.version}-${crate.family}</finalName>
+    <finalName>${crate.jar.name}</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -194,6 +227,7 @@
               <!-- Dagger 2.60's generated components reference jakarta.inject.Provider. -->
               <include>jakarta.inject:jakarta.inject-api</include>
               <include>org.mapstruct:mapstruct</include>
+              <include>com.github.cryptomorin:XSeries</include>
             </includes>
           </artifactSet>
           <relocations>
@@ -224,6 +258,10 @@
             <relocation>
               <pattern>org.mapstruct</pattern>
               <shadedPattern>com.hazebyte.libs.org.mapstruct</shadedPattern>
+            </relocation>
+            <relocation>
+              <pattern>com.cryptomorin.xseries</pattern>
+              <shadedPattern>com.hazebyte.libs.xseries</shadedPattern>
             </relocation>
             <relocation>
               <pattern>de.slikey</pattern>
@@ -367,6 +405,50 @@
     <!-- Present so -Pmc120 switches off the activeByDefault mc26 profile here (no FancyHolograms on Java 17). -->
     <profile>
       <id>mc120</id>
+    </profile>
+    <!-- Universal jar: the main code is Java 8; FancyHolograms support is compiled on its own for Java 21
+         (its API is Java 21) into the same classes. HologramProviderSelector loads it by name and only on
+         Java 21+. -->
+    <profile>
+      <id>universal</id>
+      <dependencies>
+        <dependency>
+          <groupId>de.oliver</groupId>
+          <artifactId>FancyHolograms</artifactId>
+          <version>2.10.0</version>
+          <scope>provided</scope>
+          <exclusions>
+            <exclusion>
+              <groupId>*</groupId>
+              <artifactId>*</artifactId>
+            </exclusion>
+          </exclusions>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>compile-fancyholograms-java21</id>
+                <phase>compile</phase>
+                <goals>
+                  <goal>compile</goal>
+                </goals>
+                <configuration>
+                  <release>21</release>
+                  <proc>none</proc>
+                  <compileSourceRoots>
+                    <compileSourceRoot>${project.basedir}/src/fancyholograms/java</compileSourceRoot>
+                  </compileSourceRoots>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
     </profile>
   </profiles>
 

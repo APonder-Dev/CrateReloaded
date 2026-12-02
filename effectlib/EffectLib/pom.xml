@@ -28,6 +28,13 @@
       <version>${effectlib.paper.api.version}</version>
       <scope>provided</scope>
     </dependency>
+    <!-- Legacy sound names (1.8 - 1.12) for CustomSound. The CrateReloaded jar bundles and relocates XSeries. -->
+    <dependency>
+      <groupId>com.github.cryptomorin</groupId>
+      <artifactId>XSeries</artifactId>
+      <version>14.0.0</version>
+      <scope>provided</scope>
+    </dependency>
     <!-- JSR-305 supplies javax.annotation.Nonnull/Nullable (used by Effect); paper-api doesn't bring
          them transitively. Compile-only — not needed at runtime. -->
     <dependency>

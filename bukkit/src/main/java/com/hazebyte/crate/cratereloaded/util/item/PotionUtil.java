@@ -110,6 +110,10 @@ public class PotionUtil {
         Validate.notNull(to, "itemstack cannot be null");
         Validate.isTrue(to.hasItemMeta(), "given itemstack is not a potion");
         Validate.isTrue(to.getItemMeta() instanceof PotionMeta, "given itemstack is not a potion");
+        if (PotionCompat.isLegacy()) { // 1.8: the base potion is the damage value
+            PotionCompat.applyLegacy(to, type, level, splash, extended);
+            return;
+        }
         PotionMeta meta = (PotionMeta) to.getItemMeta();
         PotionCompat.setBase(meta, type, extended, level == 2);
         to.setItemMeta(meta);
@@ -146,6 +150,9 @@ public class PotionUtil {
      * @return The effects that this potion applies
      */
     public Collection<PotionEffect> getEffects() {
+        if (PotionCompat.isLegacy()) { // 1.8 has no PotionBrewer#getEffects(PotionType, boolean, boolean)
+            return PotionCompat.effectsLegacy(type, level, extended);
+        }
         return getBrewer().getEffects(type, level == 2, extended);
     }
 
@@ -254,9 +261,12 @@ public class PotionUtil {
      * @return The created ItemStack
      */
     public ItemStack toItemStack(int amount) {
+        if (PotionCompat.isLegacy()) { // 1.8: no splash item; splash and the base potion are the damage value
+            return PotionCompat.toItemStackLegacy(type, level, splash, extended, amount);
+        }
         Material material;
         if (isSplash()) {
-            material = Material.SPLASH_POTION;
+            material = PotionCompat.SPLASH_POTION;
         } else {
             material = Material.POTION;
         }
@@ -345,8 +355,8 @@ public class PotionUtil {
     public static PotionUtil fromItemStack(ItemStack item) {
         Validate.notNull(item, "item cannot be null");
         if (item.getType() != Material.POTION
-                && item.getType() != Material.LINGERING_POTION
-                && item.getType() != Material.SPLASH_POTION
+                && (PotionCompat.LINGERING_POTION == null || item.getType() != PotionCompat.LINGERING_POTION)
+                && (PotionCompat.SPLASH_POTION == null || item.getType() != PotionCompat.SPLASH_POTION)
                 && !item.getType().name().contains("TIPPED"))
             throw new IllegalArgumentException("item is not a potion");
         return fromDamage(item.getDurability());

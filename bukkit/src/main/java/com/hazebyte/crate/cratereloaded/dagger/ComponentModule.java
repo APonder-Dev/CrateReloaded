@@ -74,11 +74,20 @@ public class ComponentModule {
     @Singleton
     public EffectServiceComponent provideEffectServiceComponent(JavaPlugin javaPlugin, ServerVersion version) {
         if (version.lt(ServerVersion.v1_9_R1)) {
-            javaPlugin.getLogger().info("Effects are disabled for Minecraft Server Versions 1.8.X.");
-            return new MockEffectServiceComponentImpl();
-        } else {
-            return new EffectServiceComponentImpl(javaPlugin);
+            // 1.8 has no particle API: EffectServiceComponentImpl skips particle effects there (see ParticleSupport),
+            // so crate sounds and the other particle-free effects still play. If EffectLib can't load at all, turn
+            // effects off as before.
+            try {
+                return new EffectServiceComponentImpl(javaPlugin);
+            } catch (LinkageError e) {
+                javaPlugin
+                        .getLogger()
+                        .info("Effects are disabled on this Minecraft 1.8 server ("
+                                + e.getClass().getSimpleName() + ": " + e.getMessage() + ").");
+                return new MockEffectServiceComponentImpl();
+            }
         }
+        return new EffectServiceComponentImpl(javaPlugin);
     }
 
     @Provides

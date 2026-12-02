@@ -20,6 +20,7 @@ import com.hazebyte.crate.api.crate.Crate;
 import com.hazebyte.crate.api.util.Messages;
 import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.Chat;
 import com.hazebyte.crate.cratereloaded.component.ClaimCrateComponent;
 import com.hazebyte.crate.cratereloaded.component.GiveCrateComponent;
 import com.hazebyte.crate.cratereloaded.util.Camera;
@@ -31,7 +32,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.md_5.bungee.api.ChatColor;
-import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -80,23 +80,25 @@ public class CrateCommand extends BaseCommand {
         wikiLink.setHoverEvent(new HoverEvent(
                 HoverEvent.Action.SHOW_TEXT, new ComponentBuilder("Click to find information.").create()));
 
-        BaseComponent[] versionComponents = new ComponentBuilder(versionMessage)
-                .append(" ")
-                .append(authorMessage)
-                .create();
+        // Built with addExtra (all versions) rather than ComponentBuilder#append(BaseComponent) (not on 1.8).
+        supportLink.setColor(ChatColor.GREEN);
+        bugReportLink.setColor(ChatColor.RED);
+        wikiLink.setColor(ChatColor.BLUE);
 
-        BaseComponent[] linkComponents = new ComponentBuilder(supportLink)
-                .color(ChatColor.GREEN)
-                .append(" ")
-                .append(bugReportLink)
-                .color(ChatColor.RED)
-                .append(" ")
-                .append(wikiLink)
-                .color(ChatColor.BLUE)
-                .create();
+        TextComponent versionLine = new TextComponent("");
+        versionLine.addExtra(versionMessage);
+        versionLine.addExtra(" ");
+        versionLine.addExtra(authorMessage);
 
-        sender.spigot().sendMessage(versionComponents);
-        sender.spigot().sendMessage(linkComponents);
+        TextComponent linkLine = new TextComponent("");
+        linkLine.addExtra(supportLink);
+        linkLine.addExtra(" ");
+        linkLine.addExtra(bugReportLink);
+        linkLine.addExtra(" ");
+        linkLine.addExtra(wikiLink);
+
+        Chat.send(sender, versionLine);
+        Chat.send(sender, linkLine);
     }
 
     @Subcommand("help")

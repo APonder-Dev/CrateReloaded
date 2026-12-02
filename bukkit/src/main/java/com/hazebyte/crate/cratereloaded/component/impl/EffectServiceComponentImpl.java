@@ -25,6 +25,8 @@ public class EffectServiceComponentImpl extends EffectManager implements EffectS
     private final Map<Location, List<EffectWrapper>> locationToEffectMapping;
     private final List<String> availableEffects;
     private final Set<String> invalidEffectWarnings = new HashSet<>();
+    private final java.util.concurrent.atomic.AtomicBoolean particleWarningLogged =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     public EffectServiceComponentImpl(JavaPlugin javaPlugin) {
         super(javaPlugin);
@@ -79,6 +81,16 @@ public class EffectServiceComponentImpl extends EffectManager implements EffectS
 
         String effectClass = configurationSection.getString("class");
         if (effectClass == null || effectClass.isEmpty()) return Optional.empty();
+
+        if (!ParticleSupport.allows(effectClass)) {
+            if (particleWarningLogged.compareAndSet(false, true)) {
+                plugin.getLogger()
+                        .info("Particle effects need Minecraft 1.9 or newer, so this server skips them (such as '"
+                                + effectClass + "'). Sound, firework, jump, turn, sky rocket and bleed effects still"
+                                + " play.");
+            }
+            return Optional.empty();
+        }
 
         try {
             Effect effect = this.getEffect(effectClass, configurationSection, null, null, null, (Player) null, null);

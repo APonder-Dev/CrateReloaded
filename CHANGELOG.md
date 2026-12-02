@@ -2,7 +2,10 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
-## [Unreleased]
+## [2.4.1] — Unreleased
+
+The 2.4.0 downloads were replaced on 2026-11-27 and 2026-11-29 with builds that already contain most of these
+changes. 2.4.1 is the first tagged release with all of them (and the first that JitPack can build by tag).
 
 ### Added
 - NPC crates are built in. With [Citizens](https://www.spigotmc.org/resources/citizens.13811/) installed, right-click

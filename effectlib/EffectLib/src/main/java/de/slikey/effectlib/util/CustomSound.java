@@ -4,15 +4,72 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 
 import org.bukkit.Sound;
 import org.bukkit.Location;
+
+import com.cryptomorin.xseries.XSound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 public class CustomSound {
+    // Sound is an enum up to Minecraft 1.21.2 and an interface from 1.21.3 (valueOf and name() stay, deprecated).
+    // Code compiled against one calls the other the wrong way, so these go through method handles, which work
+    // with both. This lets one jar built against an older API run on newer servers.
+    private static final MethodHandle SOUND_VALUE_OF = soundHandle(true);
+    private static final MethodHandle SOUND_NAME = soundHandle(false);
+
+    private static MethodHandle soundHandle(boolean valueOf) {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            return valueOf
+                    ? lookup.findStatic(Sound.class, "valueOf", MethodType.methodType(Sound.class, String.class))
+                    : lookup.findVirtual(Sound.class, "name", MethodType.methodType(String.class));
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    /**
+     * {@code Sound.valueOf(name)}: the sound, or null if there is none by that name. Names from another version
+     * (crate files use modern names such as {@code ENTITY_BAT_TAKEOFF}, which 1.8 - 1.12 call {@code BAT_TAKEOFF})
+     * are translated by XSeries.
+     */
+    private static Sound soundValueOf(String name) {
+        if (SOUND_VALUE_OF != null) {
+            try {
+                Sound sound = (Sound) SOUND_VALUE_OF.invoke(name);
+                if (sound != null) {
+                    return sound;
+                }
+            } catch (Throwable e) {
+                // IllegalArgumentException: no such sound on this server; try the cross-version name below
+            }
+        }
+        try {
+            return XSound.of(name).map(XSound::get).orElse(null);
+        } catch (Throwable e) {
+            return null; // XSeries not present (EffectLib used on its own)
+        }
+    }
+
+    /** {@code sound.name()}, or its string form if that isn't available. */
+    private static String soundName(Sound sound) {
+        if (SOUND_NAME != null) {
+            try {
+                return (String) SOUND_NAME.invoke(sound);
+            } catch (Throwable ignored) {
+                // fall through
+            }
+        }
+        return String.valueOf(sound);
+    }
+
     private static boolean initializedReflection;
     private static Method player_playCustomSoundMethod;
     private static Method player_stopSoundMethod;
@@ -39,9 +96,11 @@ public class CustomSound {
 
             if (soundName.indexOf('.') < 0) {
                 try {
-                    sound = Sound.valueOf(soundName.toUpperCase());
+                    sound = soundValueOf(soundName.toUpperCase());
                 } catch (Exception ex) {
                     sound = null;
+                }
+                if (sound == null) {
                     customSound = soundName;
                 }
             } else {
@@ -132,7 +191,8 @@ public class CustomSound {
     }
 
     public int hashCode() {
-        return (sound == null ? 0 : sound.hashCode()) + 31 * (Float.floatToIntBits(pitch) + 31 * Float.floatToIntBits(volume));
+        // Cast: Sound is an enum before 1.21.3 and an interface after; Object.hashCode works with both.
+        return (sound == null ? 0 : ((Object) sound).hashCode()) + 31 * (Float.floatToIntBits(pitch) + 31 * Float.floatToIntBits(volume));
     }
 
     public boolean equals(Object other) {
@@ -261,7 +321,7 @@ public class CustomSound {
     }
 
     public String toString() {
-        String soundName = sound == null ? customSound : sound.name();
+        String soundName = sound == null ? customSound : soundName(sound);
 		if (soundName == null) return "";
         return soundName + "," + volume + "," + pitch + "," + range;
     }

@@ -1,5 +1,6 @@
 package com.hazebyte.crate.cratereloaded.menu;
 
+import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -28,7 +29,7 @@ public class MenuListener implements Listener {
         for (Player player : Bukkit.getOnlinePlayers()) {
             InventoryView inventoryView = player.getOpenInventory();
             if (inventoryView != null) {
-                Inventory inventory = inventoryView.getTopInventory();
+                Inventory inventory = InventoryViews.getTopInventory(inventoryView);
                 if (inventory.getHolder() instanceof MenuHolder) {
                     player.closeInventory();
                 }

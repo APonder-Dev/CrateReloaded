@@ -1,0 +1,19 @@
+# References to server API that older Minecraft versions lack, reviewed and safe: each is only reached
+# after a runtime check. Used by api-scan.py. Format: <owner> [<member name><descriptor>]  # why it is safe
+# (no member = the whole class is missing).
+
+# ACF (commands): each use is behind a class check or a try/catch.
+org/bukkit/event/player/PlayerLocaleChangeEvent  # 1.8: the listener is only registered when the event exists
+org/bukkit/event/player/PlayerLocaleChangeEvent locale()Ljava/util/Locale;  # Paper-only; ACF falls back to getLocale()
+org/bukkit/entity/Player getLocale()Ljava/lang/String;  # 1.8: caught, ACF uses the default locale
+org/bukkit/entity/Player locale()Ljava/util/Locale;  # Paper-only; ACF falls back to getLocale()
+org/bukkit/generator/WorldInfo  # only in a completion lambda for newer servers, caught by ACF
+org/bukkit/Bukkit getAsyncScheduler()Lio/papermc/paper/threadedregions/scheduler/AsyncScheduler;  # Folia only
+
+# EffectLib particle effects: 1.8 has no particle API, and ParticleSupport never creates these effects there.
+org/bukkit/Particle
+org/bukkit/entity/Player spawnParticle(Lorg/bukkit/Particle;Lorg/bukkit/Location;IDDDDLjava/lang/Object;)V
+org/bukkit/Sound ENTITY_GENERIC_EXPLODELorg/bukkit/Sound;  # BigBangEffect, a particle effect
+
+# CrateReloaded: PotionUtil only calls this when PotionCompat.isLegacy() is false (1.9+).
+org/bukkit/potion/PotionBrewer getEffects(Lorg/bukkit/potion/PotionType;ZZ)Ljava/util/Collection;

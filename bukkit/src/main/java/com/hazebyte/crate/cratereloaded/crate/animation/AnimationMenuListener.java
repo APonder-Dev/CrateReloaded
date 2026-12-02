@@ -1,5 +1,6 @@
 package com.hazebyte.crate.cratereloaded.crate.animation;
 
+import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -32,7 +33,7 @@ public class AnimationMenuListener implements Listener {
     public static void handleAnimationRewards(Player player, boolean closeInventory) {
         Animation.abortOpening(player);
         if (closeInventory && player.getOpenInventory() != null) {
-            Inventory inventory = player.getOpenInventory().getTopInventory();
+            Inventory inventory = InventoryViews.getTopInventory(player.getOpenInventory());
             if (inventory.getHolder() instanceof AnimationHolder) {
                 player.closeInventory();
             }

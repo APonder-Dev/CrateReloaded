@@ -1,5 +1,6 @@
 package com.hazebyte.crate.cratereloaded.listener.inventory;
 
+import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
 import com.hazebyte.crate.cratereloaded.menu.BaseHolder;
 import com.hazebyte.crate.cratereloaded.menuV2.InventoryManager;
 import lombok.NonNull;
@@ -48,7 +49,7 @@ public class CrateGuiGuardListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onClick(InventoryClickEvent event) {
-        if (isCrateGui(event.getView().getTopInventory())) {
+        if (isCrateGui(InventoryViews.getTopInventory(event.getView()))) {
             event.setCancelled(true);
             resync(event.getWhoClicked());
         }
@@ -56,7 +57,7 @@ public class CrateGuiGuardListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrag(InventoryDragEvent event) {
-        if (isCrateGui(event.getView().getTopInventory())) {
+        if (isCrateGui(InventoryViews.getTopInventory(event.getView()))) {
             event.setCancelled(true);
             resync(event.getWhoClicked());
         }

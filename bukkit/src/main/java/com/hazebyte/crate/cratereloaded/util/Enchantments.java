@@ -1,9 +1,9 @@
 package com.hazebyte.crate.cratereloaded.util;
 
+import com.cryptomorin.xseries.XEnchantment;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.StringJoiner;
-import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 
 public class Enchantments {
@@ -70,13 +70,13 @@ public class Enchantments {
     }
 
     /**
-     * Maps a config alias to the first enchantment found among the given {@code minecraft:} keys. Keys are
-     * stable across versions, unlike the Bukkit constant names (renamed in 1.20.5), so the same lookup works
-     * on every build family. Enchantments this server does not have are skipped.
+     * Maps a config alias to the first enchantment found among the given names. XSeries knows the modern
+     * {@code minecraft:} names and the older Bukkit constants (renamed in 1.13 and 1.20.5) on every version from
+     * 1.8, so the same lookup works on any server. Enchantments this server does not have are skipped.
      */
     private static void put(String name, String... keys) {
         for (String key : keys) {
-            Enchantment enchantment = Enchantment.getByKey(NamespacedKey.minecraft(key));
+            Enchantment enchantment = lookup(key);
             if (enchantment != null) {
                 ENCHANTS.put(name, enchantment);
                 return;
@@ -84,9 +84,17 @@ public class Enchantments {
         }
     }
 
+    /** The server's enchantment for a modern or legacy name, or null. */
+    private static Enchantment lookup(String name) {
+        return XEnchantment.of(name).map(XEnchantment::getEnchant).orElse(null);
+    }
+
     public static Enchantment getByName(String name) {
         Enchantment enchantment = Enchantment.getByName(name.toUpperCase());
-        return enchantment == null ? ENCHANTS.get(name.toLowerCase()) : enchantment;
+        if (enchantment == null) {
+            enchantment = ENCHANTS.get(name.toLowerCase());
+        }
+        return enchantment == null ? lookup(name) : enchantment;
     }
 
     public static String getStringFormat() {

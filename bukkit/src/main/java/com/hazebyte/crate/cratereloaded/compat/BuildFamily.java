@@ -18,6 +18,9 @@ public final class BuildFamily {
     /** JVM flag that lets the plugin start on a version line it was not built for. */
     public static final String ALLOW_UNSUPPORTED_PROPERTY = "cratereloaded.allowUnsupportedVersion";
 
+    /** The single jar for every supported line (prototype). */
+    public static final String UNIVERSAL = "universal";
+
     private final String family;
     private final ServerVersion min;
     private final ServerVersion max;
@@ -84,6 +87,13 @@ public final class BuildFamily {
     public Verdict check(ServerVersion server) {
         if (min == null || max == null) {
             return Verdict.UNKNOWN;
+        }
+        if (UNIVERSAL.equals(family)) {
+            // One jar for every line from min up: older servers can't run it, newer ones are only untested.
+            if (server.lt(min)) {
+                return Verdict.WRONG_ARTIFACT;
+            }
+            return server.gt(max) ? Verdict.UNTESTED : Verdict.SUPPORTED;
         }
         String required = familyFor(server);
         if (required == null || !required.equals(family)) {
