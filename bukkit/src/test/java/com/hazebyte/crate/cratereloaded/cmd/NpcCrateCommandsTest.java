@@ -179,6 +179,13 @@ class NpcCrateCommandsTest extends BukkitTest {
     }
 
     @Test
+    void listLine_showsOnlyThatNpcsCrates() {
+        Assertions.assertEquals(
+                "NPC Gary: FoodKey, FoodKeyT2",
+                NpcCrateCommands.listLine("NPC {npc}: {crates}", "Gary", "FoodKey, FoodKeyT2"));
+    }
+
+    @Test
     void changesAreSaved() {
         commands.set(player, "1,2", "FoodKey");
 

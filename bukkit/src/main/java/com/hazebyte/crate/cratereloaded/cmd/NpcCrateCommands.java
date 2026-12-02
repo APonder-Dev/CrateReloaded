@@ -114,9 +114,7 @@ public class NpcCrateCommands {
             }
             any = true;
             String names = bound.stream().map(Crate::getCrateName).collect(Collectors.joining(", "));
-            Messenger.tell(
-                    sender,
-                    format("core.npc_list").replace("{npc}", npc.describe()).replace("{crates}", names));
+            Messenger.tell(sender, listLine(CrateAPI.getMessage("core.npc_list"), npc.describe(), names));
         }
         if (!any) {
             Messenger.tell(sender, format("core.npc_list_empty"));
@@ -193,6 +191,14 @@ public class NpcCrateCommands {
     private static void tell(CommandSender sender, String key, Crate crate, NpcRef npc) {
         Messenger.tell(
                 sender, CustomFormat.format(CrateAPI.getMessage(key), crate).replace("{npc}", npc.describe()));
+    }
+
+    /**
+     * Fills in this NPC's crates before the message is formatted: formatting replaces {@code {crates}} with every
+     * crate on the server.
+     */
+    static String listLine(String template, String npc, String crates) {
+        return CustomFormat.format(template.replace("{npc}", npc).replace("{crates}", crates));
     }
 
     private static String format(String key) {
