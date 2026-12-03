@@ -2,7 +2,7 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
-## [Unreleased]
+## [2.4.2] — 2026-12-03
 
 Feature requests and bugs from the [original plugin's issue tracker](https://github.com/Hazebyte/CrateReloaded/issues)
 (issue numbers below are from there).
@@ -28,6 +28,9 @@ Feature requests and bugs from the [original plugin's issue tracker](https://git
   - `win-effect:(key)`: plays the crate's effect with that key when the reward is won. Effects with
     `category: PRIZE` play only this way (#529).
   - Developer API: other plugins can register their own reward tags with `RewardTags.register` (#565).
+  - Also in the API: `Crate.getOpenPermission`, `getPreviewLore` and `isPreviewHideUnavailable`,
+    `Reward.getCustomTags`, and `CrateRegistrar.getCrate(item, preferred)` for keys shared by several crates.
+    All have defaults, so existing implementations keep compiling.
 - **Preview:** `preview.lore` adds lines to every reward, in the preview only (#571). `preview.buttons` adds buttons to
   the bottom row that run player or console commands or send a message (#528).
 - **Commands:**

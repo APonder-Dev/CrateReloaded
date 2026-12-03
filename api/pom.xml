@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.hazebyte</groupId>
   <artifactId>CrateReloadedAPI</artifactId>
-  <version>2.4.1</version>
+  <version>2.4.2</version>
 
   <name>CrateReloadedAPI</name>
   <description>Developer API for the CrateReloaded crate plugin: crates, block and NPC crates, claims and events.</description>

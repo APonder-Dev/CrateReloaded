@@ -82,7 +82,7 @@ body:
     attributes:
       label: CrateReloaded version and jar
       description: The jar file name, or the output of `/cr version`.
-      placeholder: "CrateReloaded-2.4.1-mc26.jar"
+      placeholder: "CrateReloaded-2.4.2.jar"
     validations:
       required: true
 

@@ -22,7 +22,7 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 ## Which jar do I need?
 
-From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.1.jar`. It runs on Paper and Spigot from
+From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.2.jar`. It runs on Paper and Spigot from
 Minecraft 1.8.8 to 26.3, on whatever Java your server already uses (8 or newer). Holograms work with
 DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
 
