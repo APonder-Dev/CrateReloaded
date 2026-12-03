@@ -2,6 +2,65 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [Unreleased]
+
+Feature requests and bugs from the [original plugin's issue tracker](https://github.com/Hazebyte/CrateReloaded/issues)
+(issue numbers below are from there).
+
+### Added
+- **In-game reward editor** (#570): `/crate edit <crate>` (`cr.edit`, ops by default), also under *Edit rewards* in
+  `/crate admin menu`. Click a reward to change its chance (left/right +1/-1, with shift +10/-10), press the drop key
+  to remove it, and click an item in your own inventory to add it as a reward. *Save* writes the crate's
+  `reward.rewards` list back to its file and reloads the plugin. Other lines are kept exactly as written. Crates
+  that use the `rewards:` section format are still edited in the file. On servers before 1.18.1, saving drops the
+  comments in that crate file.
+- **Folia support** (#592). All scheduled work runs on Folia's region, entity and global schedulers; elsewhere
+  nothing changes. On Folia, crate particle effects (EffectLib) are off, with one log line. Tested on Folia 26.3
+  and 1.21.11 with crates bound to blocks in different regions.
+- **Claims in a database** (#556): `claim.storage.type` is `yaml` (the default, as before), `sqlite` (one
+  `claims.db`) or `mysql` (shared by several servers). Existing YAML claims are not moved. If the database can't be
+  reached, claims fall back to YAML with a warning.
+- **Open requirements** (#562, #444): `open-permission` limits who can open a crate, and `open-cost` makes one
+  opening take several keys, experience levels or money (Vault).
+- **Reward tags:**
+  - `require-permission:(node)`: only players with the permission can win the reward (#378). With
+    `preview.hide-unavailable: true` the preview leaves out rewards the viewer can't win.
+  - `win-effect:(key)`: plays the crate's effect with that key when the reward is won. Effects with
+    `category: PRIZE` play only this way (#529).
+  - Developer API: other plugins can register their own reward tags with `RewardTags.register` (#565).
+- **Preview:** `preview.lore` adds lines to every reward, in the preview only (#571). `preview.buttons` adds buttons to
+  the bottom row that run player or console commands or send a message (#528).
+- **Commands:**
+  - `/crate open <player> <crate>` also works for offline players: they get the rewards as a claim (#587).
+  - `/crate simulate <crate> [openings]` (`cr.simulate`) opens a crate many times without giving anything. It shows
+    how often each reward was won and saves a CSV in `simulations/`.
+  - `/crate toggle [on|off]` (`cr.toggle`, everyone by default) hides crate broadcasts for that player (#572).
+  - `/crate remove` and its new alias `/crate unset` work without a crate name. With several crates on the block,
+    the chat lists them to click (#479, #501).
+- **Text:**
+  - MiniMessage (`<gradient:red:gold>`, `<#ff8800>`) in all crate text on Paper 1.18.2+ (#547).
+  - Hologram lines with `<rainbow>` or `<gradient>` animate on Paper 1.18.2+ (`crate.hologram.animation-speed`, #584).
+  - PlaceholderAPI placeholders in reward commands, items, messages and preview items (#500).
+  - `{item}` in `message.broadcast` names every reward of the opening, not only the first (#485).
+- **Settings:** `message-cooldown` stops repeated "need a key"/"inventory full" messages from flooding chat (#518).
+  `give-console-output` (`all`, `failures`, `none`) quiets `/crate give` in the console (#464).
+- **Animations** keep their pace when the server is below 20 TPS (`crate.lag-compensation`, on by default, #546).
+  The frames and the prize are unchanged.
+
+### Fixed
+- A key shared by several crates opens the crate set on the clicked block, not the first crate found (#538).
+- Potions with custom effects are named after their first effect instead of showing as "Water Bottle", which is
+  what Bedrock players saw (#566).
+- In `/crate admin menu`, clicking an item in your own inventory no longer presses the menu button in the same slot.
+
+### Performance
+- Crate lookups on every click and item interaction skip plain items, and remember items that are no crate (#604).
+- Opening a crate takes about half the time: messages without placeholders (such as an empty `broadcast`) no longer
+  build every reward's item name, and `{money}` asks the economy plugin only when a message uses it.
+- `/crate simulate` with more than 1000 openings runs a few milliseconds per tick instead of freezing the server
+  (100,000 openings: under a second, no tick over 25 ms).
+- SQLite claim storage writes about 10 times faster (WAL journal).
+
 ## [2.4.1] — 2026-12-01
 
 **One jar for every version:** `CrateReloaded-2.4.1.jar` runs on Paper and Spigot from Minecraft 1.8.8 to 26.3, on

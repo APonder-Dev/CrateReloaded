@@ -30,6 +30,18 @@ public class RewardBean {
     @NonNull
     private List<String> permissions = new ArrayList<>();
 
+    /** require-permission: a player must have all of these to win the reward. */
+    @NonNull
+    private List<String> requiredPermissions = new ArrayList<>();
+
+    /** win-effect: keys of the crate's effects to play when this reward is won. */
+    @NonNull
+    private List<String> winEffects = new ArrayList<>();
+
+    /** Tags that aren't built in, for plugins that register them (RewardTags, #565). */
+    @NonNull
+    private java.util.Map<String, List<String>> customTags = new java.util.LinkedHashMap<>();
+
     private boolean isUnique;
 
     private boolean isAlways;

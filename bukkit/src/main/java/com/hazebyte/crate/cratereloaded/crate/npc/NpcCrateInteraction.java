@@ -8,9 +8,9 @@ import com.hazebyte.crate.api.crate.CrateType;
 import com.hazebyte.crate.api.crate.NpcCrateRegistrar;
 import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.api.event.CrateNpcInteractEvent;
-import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.listener.crate.CrateOpening;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import java.util.List;
@@ -52,7 +52,7 @@ public class NpcCrateInteraction {
         }
         CrateRegistrar registrar = crates.get();
         ItemStack item = PlayerUtil.getItemInMainHand(player);
-        Crate held = registrar.getCrate(item);
+        Crate held = registrar.getCrate(item, bound::contains);
         if (!callEvent(player, npc, location, bound, held, CrateAction.OPEN)) {
             return true;
         }
@@ -64,7 +64,7 @@ public class NpcCrateInteraction {
                 && settings.isCreativeControlEnabled()) {
             // Creative control: use a matching key from anywhere in the inventory, as crate blocks do.
             for (ItemStack content : player.getInventory().getContents()) {
-                Crate candidate = matching(bound, registrar.getCrate(content));
+                Crate candidate = matching(bound, registrar.getCrate(content, bound::contains));
                 if (candidate != null) {
                     toOpen = candidate;
                     item = content;
@@ -78,9 +78,15 @@ public class NpcCrateInteraction {
                 CrateOpening.openOrConfirm(registrar, toOpen, player, location, item);
             }
         } else if (held != null) {
-            Messenger.tell(player, CustomFormat.format(CrateAPI.getMessage("core.invalid_crate_use"), held));
+            CrateMessages.tellLimited(
+                    player,
+                    "core.invalid_crate_use",
+                    CustomFormat.format(CrateAPI.getMessage("core.invalid_crate_use"), held));
         } else {
-            Messenger.tell(player, CustomFormat.format(CrateAPI.getMessage("core.invalid_crate"), bound, bound.get(0)));
+            CrateMessages.tellLimited(
+                    player,
+                    "core.invalid_crate",
+                    CustomFormat.format(CrateAPI.getMessage("core.invalid_crate"), bound, bound.get(0)));
             PlayerUtil.pushPlayerBack(player, location, bound.get(0));
         }
         return true;

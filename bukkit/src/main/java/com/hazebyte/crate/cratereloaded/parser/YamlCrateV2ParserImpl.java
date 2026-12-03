@@ -9,6 +9,8 @@ import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.error.ValidationException;
 import com.hazebyte.crate.cratereloaded.model.Config;
 import com.hazebyte.crate.cratereloaded.model.CrateV2;
+import com.hazebyte.crate.cratereloaded.model.OpenCost;
+import com.hazebyte.crate.cratereloaded.model.PreviewButton;
 import com.hazebyte.crate.cratereloaded.model.RewardV2;
 import com.hazebyte.crate.cratereloaded.util.ConfigConstants;
 import com.hazebyte.crate.cratereloaded.util.TypeTranslator;
@@ -40,10 +42,14 @@ public class YamlCrateV2ParserImpl {
     private static final String DISPLAY_ITEM = "display-item";
     private static final String DISPLAY_NAME = "display-name";
     private static final String BUY_ENABLED = "buy.enabled";
+    private static final String OPEN_PERMISSION = "open-permission";
     private static final String REWARD_MINIMUM_REWARDS = "reward.minimum-rewards";
     private static final String REWARD_MAXIMUM_REWARDS = "reward.maximum-rewards";
     private static final String PREVIEW_ENABLED = "preview.enabled";
     private static final String PREVIEW_ROWS = "preview.rows";
+    private static final String PREVIEW_HIDE_UNAVAILABLE = "preview.hide-unavailable";
+    private static final String PREVIEW_LORE = "preview.lore";
+    private static final String PREVIEW_BUTTONS = "preview.buttons";
     private static final String MESSAGE_OPEN = "message.open";
     private static final String MESSAGE_BROADCAST = "message.broadcast";
     private static final String HOLOGRAPHIC_TEXT = "holographic-text";
@@ -132,10 +138,15 @@ public class YamlCrateV2ParserImpl {
                     .item(parseCrateItem(section, crateName))
                     .salePrice(section.getDouble(BUY_COST, 0.0))
                     .forSale(section.getBoolean(BUY_ENABLED, false))
+                    .openPermission(section.getString(OPEN_PERMISSION))
+                    .openCost(parseOpenCost(section))
                     .openMessage(parseOpenMessage(section))
                     .broadcastMessage(parseBroadcastMessage(section))
                     .previewable(section.getBoolean(PREVIEW_ENABLED, true))
                     .previewRows(section.getInt(PREVIEW_ROWS, 3))
+                    .previewHideUnavailable(section.getBoolean(PREVIEW_HIDE_UNAVAILABLE, false))
+                    .previewLore(section.getStringList(PREVIEW_LORE))
+                    .previewButtons(parsePreviewButtons(section, crateName))
                     .confirmBeforeUse(section.getBoolean(CONFIRMATION_ENABLED, false))
                     .acceptButton(parseAcceptButton(section))
                     .declineButton(parseDeclineButton(section))
@@ -162,6 +173,63 @@ public class YamlCrateV2ParserImpl {
             log.log(java.util.logging.Level.SEVERE, String.format("Error building CrateV2 [%s]", crateName), e);
             return null;
         }
+    }
+
+    /** {@code open-cost: keys, xp-levels, money} (#562). */
+    private OpenCost parseOpenCost(@NonNull ConfigurationSection section) {
+        ConfigurationSection cost = section.getConfigurationSection("open-cost");
+        if (cost == null) {
+            return OpenCost.none();
+        }
+        return OpenCost.builder()
+                .keys(Math.max(1, cost.getInt("keys", 1)))
+                .xpLevels(Math.max(0, cost.getInt("xp-levels", 0)))
+                .money(Math.max(0, cost.getDouble("money", 0)))
+                .build();
+    }
+
+    /** {@code preview.buttons.<id>: slot, item, commands, close} (#528). */
+    private List<PreviewButton> parsePreviewButtons(@NonNull ConfigurationSection section, @NonNull String crateName) {
+        ConfigurationSection buttons = section.getConfigurationSection(PREVIEW_BUTTONS);
+        if (buttons == null) {
+            return Collections.emptyList();
+        }
+        List<PreviewButton> parsed = new ArrayList<>();
+        for (String id : buttons.getKeys(false)) {
+            ConfigurationSection button = buttons.getConfigurationSection(id);
+            if (button == null) {
+                continue;
+            }
+            int slot = button.getInt("slot", -1);
+            if (slot < 0 || slot > 8 || (slot >= 3 && slot <= 5)) {
+                log.warning(String.format(
+                        "Crate [%s] preview button [%s]: slot must be 0-2 or 6-8 (3-5 are back, close and next)",
+                        crateName, id));
+                continue;
+            }
+            ItemStack item;
+            try {
+                item = ItemParser.parse(CustomFormat.format(button.getString("item", "")));
+            } catch (ValidationException e) {
+                item = null;
+            }
+            if (item == null) {
+                log.warning(String.format("Crate [%s] preview button [%s] has an invalid item", crateName, id));
+                continue;
+            }
+            List<String> commands = button.isList("commands")
+                    ? button.getStringList("commands")
+                    : (button.isString("commands")
+                            ? Collections.singletonList(button.getString("commands"))
+                            : Collections.emptyList());
+            parsed.add(PreviewButton.builder()
+                    .slot(slot)
+                    .item(item)
+                    .commands(commands)
+                    .close(button.getBoolean("close", false))
+                    .build());
+        }
+        return parsed;
     }
 
     private String parseUUID(@NonNull ConfigurationSection section) {

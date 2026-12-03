@@ -14,6 +14,7 @@ public class PermissionNotAllowedRule implements Predicate<Reward> {
 
     @Override
     public boolean test(Reward reward) {
-        return !reward.hasPermission(player);
+        // No player (an offline open or /crate simulate from the console): permissions can't be checked.
+        return player == null || !reward.hasPermission(player);
     }
 }

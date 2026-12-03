@@ -6,3 +6,11 @@ website: crate.hazebyte.com
 depend:
 softdepend: [Essentials, Vault, Holograms, Citizens, Multiverse-Core, PlaceholderAPI, CMI, DecentHolograms, HolographicDisplays, FancyHolograms]
 api-version: '${plugin.api.version}'
+folia-supported: true
+permissions:
+  cr.toggle:
+    description: Turn crate broadcasts off and on with /crate toggle
+    default: true
+  cr.edit:
+    description: Edit crate rewards in game with /crate edit
+    default: op

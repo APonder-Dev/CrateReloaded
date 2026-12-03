@@ -7,6 +7,7 @@ import com.hazebyte.crate.api.util.ItemBuilder;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTask;
+import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming;
 import com.hazebyte.crate.cratereloaded.crate.animation.BaseScroller;
 import com.hazebyte.crate.cratereloaded.menu.Size;
 import com.hazebyte.crate.utils.NumberGenerator;
@@ -144,7 +145,7 @@ public class Rectangle extends BaseScroller {
             }
 
             update(player, inventory, rewards);
-            task(this).runTaskLater(CorePlugin.getPlugin(), speed);
+            task(this).runTaskLater(CorePlugin.getPlugin(), AnimationTiming.delay(speed));
         }
 
         @Override

@@ -5,6 +5,7 @@ import com.hazebyte.crate.api.claim.Claim;
 import com.hazebyte.crate.api.claim.ClaimRegistrar;
 import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.component.ClaimCrateComponent;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
@@ -15,7 +16,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.logging.Level;
 import javax.inject.Inject;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public class ClaimCrateComponentImpl implements ClaimCrateComponent {
@@ -57,7 +57,7 @@ public class ClaimCrateComponentImpl implements ClaimCrateComponent {
         ClaimRegistrar manager = plugin.getClaimRegistrar();
         manager.getClaims(player)
                 // Read on the claim thread, redeem on the main thread (inventory and reward code is Bukkit API).
-                .thenAccept(claims -> Bukkit.getScheduler().runTask(plugin, () -> redeemAll(player, manager, claims)))
+                .thenAccept(claims -> Scheduler.run(plugin, player, () -> redeemAll(player, manager, claims)))
                 .exceptionally(throwable -> {
                     exceptionHandler.handle((Exception) throwable);
                     Messenger.tell(player, "&cFailed to load your claims. Please try again later.");

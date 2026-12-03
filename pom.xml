@@ -43,6 +43,9 @@
     <mockbukkit.version>4.124.0</mockbukkit.version>
     <!-- MockBukkit 4.x exists only for 1.21+ / 26.x; the 1.20 family skips the server-mock test suite. -->
     <crate.skipServerTests>false</crate.skipServerTests>
+    <!-- Load tests run only with -Dcrate.testGroups=stress -Dcrate.excludedTestGroups= -->
+    <crate.testGroups></crate.testGroups>
+    <crate.excludedTestGroups>stress</crate.excludedTestGroups>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <mapstruct.version>1.6.3</mapstruct.version>

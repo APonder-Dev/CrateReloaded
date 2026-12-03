@@ -137,6 +137,13 @@ public class CMIHologram implements HologramWrapper {
     }
 
     @Override
+    public void setTextLine(int index, String text) {
+        texts.set(index, text);
+        hologram.setLines(texts);
+        hologram.update();
+    }
+
+    @Override
     public boolean isDeleted() {
         return isDeleted;
     }

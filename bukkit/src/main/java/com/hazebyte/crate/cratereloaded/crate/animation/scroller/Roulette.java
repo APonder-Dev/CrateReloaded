@@ -6,6 +6,7 @@ import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTask;
+import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming;
 import com.hazebyte.crate.cratereloaded.crate.animation.BaseScroller;
 import com.hazebyte.crate.cratereloaded.util.InventoryConstants;
 import java.util.List;
@@ -66,7 +67,7 @@ public class Roulette extends BaseScroller {
                 return;
             }
 
-            task(this).runTaskLater(CorePlugin.getPlugin(), speed);
+            task(this).runTaskLater(CorePlugin.getPlugin(), AnimationTiming.delay(speed));
 
             update(player, inventory, rewards);
         }

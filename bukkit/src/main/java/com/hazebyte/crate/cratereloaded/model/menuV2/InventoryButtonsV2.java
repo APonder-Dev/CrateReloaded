@@ -65,6 +65,27 @@ public class InventoryButtonsV2 {
                 .build();
     }
 
+    /** Opens the reward editor (#570) of the crate. */
+    public static InventoryButtonV2 createEditRewardsButton(@NonNull CrateV2 crateV2) {
+        return InventoryButtonV2.builder()
+                .itemCreator(player -> new ItemBuilder(Mat.WRITABLE_BOOK.toMaterial())
+                        .displayName(String.format("%sEdit rewards", ChatColor.GREEN))
+                        .asItemStack())
+                .clickHandler(event -> {
+                    Player player = (Player) event.getWhoClicked();
+                    com.hazebyte.crate.api.crate.Crate crate =
+                            CorePlugin.getPlugin().getCrateRegistrar().getCrate(crateV2.getCrateName());
+                    if (crate != null && player.hasPermission("cr.edit")) {
+                        com.hazebyte.crate.cratereloaded.compat.Scheduler.run(
+                                CorePlugin.getPlugin(),
+                                player,
+                                () -> com.hazebyte.crate.cratereloaded.editor.RewardEditor.open(
+                                        CorePlugin.getPlugin(), player, crate));
+                    }
+                })
+                .build();
+    }
+
     public static InventoryButtonV2 createCrateAdminPageButton(@NonNull CrateV2 crateV2) {
         InventoryV2 inventoryV2 = getCrateAdminMenu(crateV2);
         Function<Player, ItemStack> itemCreator = (player) -> ItemBuilder.of(

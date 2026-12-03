@@ -600,3 +600,35 @@ FoodBox:
             - 'unique:(),     chance:(1),          item:(beef 1)'
             - 'unique:(),     chance:(1),          item:(cooked_beef 1)'
             - 'unique:(),     chance:(1),          item:(mushroom_stew 1)'
+# -------------------------------------------------------------------------------------------------------------------
+# Optional crate settings. Copy the ones you need into a crate above; this example is commented out.
+#
+# ExampleKey:
+#     type: KEY
+#     item: 'TRIPWIRE_HOOK 1 name:&aExample_Key'
+#     open-permission: crates.open.example   # only players with this permission can open it
+#     open-cost:                             # what one opening takes, besides the key itself
+#         keys: 3                            # keys of this crate per opening (default 1)
+#         xp-levels: 5                       # experience levels
+#         money: 100                         # needs Vault and an economy plugin
+#     preview:
+#         hide-unavailable: true             # hide rewards the viewer can't win (permission:() / require-permission:())
+#         lore:                              # added to every reward in the preview only
+#             - '&7Get keys with /vote'
+#         buttons:                           # bottom row, slots 0-2 and 6-8
+#             vote:
+#                 slot: 0
+#                 item: 'BOOK 1 name:&eHow_to_get_keys'
+#                 commands:                  # 'player: ...', 'console: ...' or 'message: ...'
+#                     - 'player: vote'
+#                 close: true
+#     effect:
+#         jackpot:
+#             class: Sound
+#             sound: ENTITY_PLAYER_LEVELUP
+#             category: PRIZE                # plays only for rewards with win-effect:(jackpot)
+#     reward:
+#         rewards:
+#             - 'chance:(1),  item:(diamond_block 1), win-effect:(jackpot), broadcast:({player} won a diamond block!)'
+#             - 'chance:(10), item:(diamond 3),       require-permission:(rank.vip)'
+#             - 'chance:(50), cmd:(eco give {player} 100)'

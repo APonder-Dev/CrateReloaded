@@ -7,9 +7,9 @@ import com.hazebyte.crate.api.crate.CrateAction;
 import com.hazebyte.crate.api.crate.CrateRegistrar;
 import com.hazebyte.crate.api.crate.CrateType;
 import com.hazebyte.crate.api.event.CrateInteractEvent;
-import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.MoreObjects;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
@@ -77,7 +77,7 @@ public class RightClickListener implements Listener {
 
         Location location = event.getLocation();
         ItemStack item = PlayerUtil.getItemInMainHand(player);
-        Crate seeking = crateHandler.getCrate(item);
+        Crate seeking = crateHandler.getCrate(item, c -> blockHandler.hasCrate(location, c));
 
         // Seeking is null if the player clicks with an item that is not a crate.
         // We want to skip the over this check if the item is not a crate.
@@ -89,7 +89,7 @@ public class RightClickListener implements Listener {
         // If he has a crate in hand, and the location doesn't register the item.
         if (seeking != null && !(blockHandler.hasCrate(location, seeking))) {
             String message = CorePlugin.getPlugin().getMessage("core.invalid_crate_use");
-            Messenger.tell(player, CustomFormat.format(message, seeking));
+            CrateMessages.tellLimited(player, "core.invalid_crate_use", CustomFormat.format(message, seeking));
             return;
         }
 
@@ -99,14 +99,14 @@ public class RightClickListener implements Listener {
             List<ItemStack> contents = Arrays.asList(player.getInventory().getContents());
             Optional<ItemStack> optional = contents.stream()
                     .filter(citem -> {
-                        Crate crate = crateHandler.getCrate(citem);
+                        Crate crate = crateHandler.getCrate(citem, c -> blockHandler.hasCrate(location, c));
                         return blockHandler.hasCrate(location, crate);
                     })
                     .findFirst();
 
             if (optional.isPresent()) {
                 item = optional.get();
-                seeking = crateHandler.getCrate(item);
+                seeking = crateHandler.getCrate(item, c -> blockHandler.hasCrate(location, c));
             }
         }
 
@@ -122,8 +122,9 @@ public class RightClickListener implements Listener {
         // If the clicked location has crates, but it isn't registered by previous statement.
         if (blockHandler.hasCrates(location)) {
             String message = CorePlugin.getPlugin().getMessage("core.invalid_crate");
-            Messenger.tell(
+            CrateMessages.tellLimited(
                     player,
+                    "core.invalid_crate",
                     CustomFormat.format(
                             message,
                             blockHandler.getCrates(location),
@@ -145,8 +146,8 @@ public class RightClickListener implements Listener {
         }
 
         ItemStack item = PlayerUtil.getItemInHand(player);
-        Crate crate = crateHandler.getCrate(item);
         Location location = event.getLocation();
+        Crate crate = crateHandler.getCrate(item, c -> blockHandler.hasCrate(location, c));
 
         // Check if crate isn't null and that it is a key crate
         if (crate != null && crate.getType() != CrateType.KEY) {
@@ -160,8 +161,9 @@ public class RightClickListener implements Listener {
 
         if (crate == null) { // Infers this is a registered location
             String message = CrateAPI.getMessage("core.invalid_crate");
-            Messenger.tell(
+            CrateMessages.tellLimited(
                     player,
+                    "core.invalid_crate",
                     CustomFormat.format(
                             message, blockHandler.getCrates(location), blockHandler.getFirstCrate(location)));
             PlayerUtil.pushPlayerBack(player, event.getLocation(), blockHandler.getFirstCrate(location));
@@ -174,7 +176,7 @@ public class RightClickListener implements Listener {
             return;
         } else { // Crate isn't null: He has the wrong key
             String message = CrateAPI.getMessage("core.invalid_crate_use");
-            Messenger.tell(player, CustomFormat.format(message, crate));
+            CrateMessages.tellLimited(player, "core.invalid_crate_use", CustomFormat.format(message, crate));
             return;
         }
     }

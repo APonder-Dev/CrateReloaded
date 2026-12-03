@@ -7,6 +7,7 @@ import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.api.exception.AnimationException;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
+import com.hazebyte.crate.cratereloaded.compat.ScheduledRunnable;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.OpeningLedger;
 import com.hazebyte.crate.cratereloaded.menu.Size;
@@ -27,7 +28,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 /** Created by willi on 3/10/2017. */
 public abstract class Animation {
@@ -144,7 +144,12 @@ public abstract class Animation {
     public void closeCrate(Player player, Location location, List<Reward> rewards, int time) {
         final Crate crate = this.crate;
 
-        new BukkitRunnable() {
+        new ScheduledRunnable() {
+            @Override
+            protected org.bukkit.entity.Entity owner() {
+                return player;
+            }
+
             @Override
             public void run() {
                 List<Reward> extras = openingExtras(player);
@@ -162,7 +167,7 @@ public abstract class Animation {
                 crate.onRewards(player, all, location, (e) -> crate.runEffect(location, Category.END, player));
                 PlayerUtil.closeInventoryLater(player, 1);
             }
-        }.runTaskLater(CorePlugin.getPlugin(), time);
+        }.runTaskLater(CorePlugin.getPlugin(), AnimationTiming.delay(time));
     }
 
     /** Starts the ledger session for this opening; {@code prize} is paid if the animation can't finish. */
@@ -251,7 +256,12 @@ public abstract class Animation {
         String UUID = player.getUniqueId().toString();
         long delay = 1;
         if (players.contains(UUID)) {
-            new BukkitRunnable() {
+            new ScheduledRunnable() {
+                @Override
+                protected org.bukkit.entity.Entity owner() {
+                    return player;
+                }
+
                 @Override
                 public void run() {
                     // The server closes the inventory on disconnect too; never reopen it for a player who left.

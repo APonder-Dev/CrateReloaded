@@ -56,6 +56,7 @@ public class YamlClaimStorage implements ClaimStorage {
      * @param timeoutSeconds how long to wait
      * @return whether every queued operation finished
      */
+    @Override
     public boolean close(long timeoutSeconds) {
         executor.shutdown();
         try {
@@ -72,6 +73,7 @@ public class YamlClaimStorage implements ClaimStorage {
      *
      * @param playerId the player
      */
+    @Override
     public CompletableFuture<Void> unload(UUID playerId) {
         return CompletableFuture.runAsync(
                 () -> {
@@ -95,6 +97,7 @@ public class YamlClaimStorage implements ClaimStorage {
      * @param keep the players whose files stay in memory
      * @return how many files were unloaded
      */
+    @Override
     public CompletableFuture<Integer> unloadAllExcept(java.util.Set<UUID> keep) {
         return CompletableFuture.supplyAsync(
                 () -> {

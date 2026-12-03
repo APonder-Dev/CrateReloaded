@@ -56,6 +56,15 @@ public class CrateV2 {
     @Builder.Default
     private boolean forSale = false;
 
+    /** Permission needed to open the crate ({@code open-permission}); null for none. */
+    @Nullable
+    private String openPermission;
+
+    /** open-cost: keys, experience levels and money per opening (#562). */
+    @NonNull
+    @Builder.Default
+    private OpenCost openCost = OpenCost.none();
+
     @NonNull
     @Builder.Default
     private List<String> openMessage = Collections.emptyList();
@@ -67,6 +76,19 @@ public class CrateV2 {
     private boolean previewable;
 
     private int previewRows;
+
+    /** preview.hide-unavailable: leave rewards the viewer can't win out of the preview. */
+    private boolean previewHideUnavailable;
+
+    /** preview.lore: lines added to every reward's lore in the preview only. */
+    @NonNull
+    @Builder.Default
+    private List<String> previewLore = Collections.emptyList();
+
+    /** preview.buttons: custom buttons in the preview's bottom row. */
+    @NonNull
+    @Builder.Default
+    private List<PreviewButton> previewButtons = Collections.emptyList();
 
     private boolean confirmBeforeUse;
 

@@ -82,6 +82,14 @@ public class EffectServiceComponentImpl extends EffectManager implements EffectS
         String effectClass = configurationSection.getString("class");
         if (effectClass == null || effectClass.isEmpty()) return Optional.empty();
 
+        if (com.hazebyte.crate.cratereloaded.compat.Scheduler.isFolia()) {
+            // EffectLib runs on the Bukkit scheduler, which Folia does not have (#592).
+            if (particleWarningLogged.compareAndSet(false, true)) {
+                plugin.getLogger().info("Folia server: crate particle effects are off. Everything else works.");
+            }
+            return Optional.empty();
+        }
+
         if (!ParticleSupport.allows(effectClass)) {
             if (particleWarningLogged.compareAndSet(false, true)) {
                 plugin.getLogger()

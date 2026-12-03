@@ -14,6 +14,7 @@ public interface RewardMapper {
 
     @Mapping(target = "displayItem", qualifiedByName = "wrapOptional")
     @Mapping(source = "permissions", target = "exclusivePermissions")
+    @Mapping(source = "requiredPermissions", target = "inclusivePermissions")
     RewardV2 fromImplementation(RewardImpl reward);
 
     @Named("toRewardListV2")
@@ -33,6 +34,7 @@ public interface RewardMapper {
 
     @Mapping(target = "displayItem", qualifiedByName = "unwrap")
     @Mapping(source = "exclusivePermissions", target = "permissions")
+    @Mapping(source = "inclusivePermissions", target = "requiredPermissions")
     RewardImpl toImplementation(RewardV2 reward);
 
     @Named("toRewardImpl")

@@ -12,7 +12,6 @@ import co.aikar.commands.annotation.HelpCommand;
 import co.aikar.commands.annotation.Optional;
 import co.aikar.commands.annotation.Subcommand;
 import co.aikar.commands.annotation.Syntax;
-import co.aikar.commands.contexts.OnlinePlayer;
 import com.google.common.base.Strings;
 import com.hazebyte.crate.api.CrateAPI;
 import com.hazebyte.crate.api.crate.BlockCrateRegistrar;
@@ -24,6 +23,7 @@ import com.hazebyte.crate.cratereloaded.compat.Chat;
 import com.hazebyte.crate.cratereloaded.component.ClaimCrateComponent;
 import com.hazebyte.crate.cratereloaded.component.GiveCrateComponent;
 import com.hazebyte.crate.cratereloaded.util.Camera;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.LocationUtil;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import java.util.ArrayList;
@@ -216,6 +216,27 @@ public class CrateCommand extends BaseCommand {
         }
     }
 
+    @Subcommand("toggle")
+    @CommandPermission("cr.toggle")
+    @CommandCompletion("on|off")
+    @Syntax("[on|off]")
+    @Description("Turns crate broadcasts off or on for you")
+    public void onToggle(Player player, @Optional String state) {
+        boolean hide;
+        if (state == null) {
+            hide = !CrateMessages.isHidden(player.getUniqueId());
+        } else if (state.equalsIgnoreCase("off")) {
+            hide = true;
+        } else if (state.equalsIgnoreCase("on")) {
+            hide = false;
+        } else {
+            throw new co.aikar.commands.InvalidCommandArgument("Use on or off.");
+        }
+        CrateMessages.setHidden(player.getUniqueId(), hide);
+        String key = hide ? "core.broadcasts_off" : "core.broadcasts_on";
+        Messenger.tell(player, CustomFormat.format(CrateAPI.getMessage(key), player));
+    }
+
     @Subcommand("buy")
     @CommandPermission("cr.buy")
     @CommandCompletion("@crates @range:64")
@@ -247,15 +268,66 @@ public class CrateCommand extends BaseCommand {
     @CommandPermission("cr.open")
     @CommandCompletion("@players @crates")
     @Syntax("<player> <crate>")
-    @Description("Force opens a crate for a certain player")
-    public void onForceOpenCommand(CommandSender sender, OnlinePlayer playerName, Crate crate) {
-        Player player = playerName.getPlayer();
+    @Description("Force opens a crate for a player; an offline player gets the rewards in /crate claim")
+    public void onForceOpenCommand(CommandSender sender, @Flags("uuid") OfflinePlayer target, Crate crate) {
+        Player player = target.getPlayer();
+        if (player == null) {
+            openForOfflinePlayer(sender, target, crate);
+            return;
+        }
         Map<String, Object> settings = new HashMap<String, Object>() {
             {
                 put("shouldRemoveItem", false);
+                put("force", true); // an admin's forced open skips the crate's open-permission
             }
         };
         plugin.getCrateRegistrar().open(crate, player, player.getLocation(), settings);
+    }
+
+    /** #587: rolls the crate's rewards for an offline player and keeps them as a claim. */
+    private void openForOfflinePlayer(CommandSender sender, OfflinePlayer target, Crate crate) {
+        if (!plugin.getSettings().isHandlingClaims()) {
+            Messenger.tell(sender, CustomFormat.format(CrateAPI.getMessage("core.open_offline_no_claims"), target));
+            return;
+        }
+        List<com.hazebyte.crate.api.crate.reward.Reward> rewards =
+                plugin.getCrateRegistrar().generateCrateRewards(crate, null);
+        plugin.getClaimRegistrar().addClaim(target, rewards);
+        Messenger.tell(
+                sender,
+                CustomFormat.format(CrateAPI.getMessage("core.open_offline"), crate, target)
+                        .replace("{number}", String.valueOf(rewards.size())));
+    }
+
+    /** Simulations up to this many openings run at once; larger ones are spread over ticks. */
+    private static final int SIMULATE_NOW = 1000;
+
+    @Subcommand("simulate")
+    @CommandPermission("cr.simulate")
+    @CommandCompletion("@crates @range:1000")
+    @Syntax("<crate> [openings]")
+    @Description("Opens a crate many times without giving anything and shows how often each reward was won")
+    public void onSimulate(CommandSender sender, Crate crate, @Default("1000") Integer openings) {
+        int runs = Math.max(1, Math.min(openings, CrateSimulation.MAX_OPENINGS));
+        Player as = sender instanceof Player ? (Player) sender : null;
+        if (runs > SIMULATE_NOW) {
+            Messenger.tell(sender, String.format("&7Simulating %d openings of %s...", runs, crate.getCrateName()));
+        }
+        java.util.function.Consumer<CrateSimulation> report = simulation -> {
+            for (String line : simulation.summary()) {
+                Messenger.tell(sender, line);
+            }
+            java.io.File file = simulation.writeCsv(new java.io.File(plugin.getDataFolder(), "simulations"));
+            if (file != null) {
+                Messenger.tell(sender, "&7Saved to plugins/" + plugin.getName() + "/simulations/" + file.getName());
+            }
+        };
+        if (runs <= SIMULATE_NOW) {
+            report.accept(CrateSimulation.run(plugin.getCrateRegistrar(), crate, as, runs));
+        } else {
+            // Spread over ticks: a large simulation in one go would freeze the server for seconds.
+            CrateSimulation.start(plugin, plugin.getCrateRegistrar(), crate, as, runs, report);
+        }
     }
 
     @Subcommand("give to")
@@ -333,7 +405,7 @@ public class CrateCommand extends BaseCommand {
         }
     }
 
-    @Subcommand("remove all")
+    @Subcommand("remove all|unset all")
     @CommandPermission("cr.remove.block.all")
     @CommandCompletion("@target:x @target:y @target:z @worlds")
     @Description("Removes a block so it doesn't register crate actions")
@@ -359,19 +431,96 @@ public class CrateCommand extends BaseCommand {
         }
     }
 
-    @Subcommand("remove")
+    @Subcommand("remove|unset")
     @CommandPermission("cr.remove.block")
     @CommandCompletion("@AvailableCrateAtLocation @target:x @target:y @target:z @worlds")
-    @Syntax("<crate> [world:x,y,z]")
-    @Description("Removes a block so it doesn't register crate actions")
-    public void onRemoveBlock(Player player, Crate crate, @Optional Location location) {
+    @Syntax("[crate] [world:x,y,z]")
+    @Description("Removes a crate from a block. Without a crate name, removes the block's only crate")
+    public void onRemoveBlock(Player player, @Optional String crateName, @Optional Location location) {
+        Crate crate = crateName == null ? null : plugin.getCrateRegistrar().getCrate(crateName);
+        if (crateName != null && crate == null) {
+            Location parsed = location == null ? parseLocation(crateName) : null;
+            if (parsed == null) {
+                Messenger.tell(
+                        player,
+                        CustomFormat.format(CrateAPI.getMessage("core.invalid_crate_name"))
+                                .replace("{name}", crateName));
+                return;
+            }
+            location = parsed; // "/crate remove world:x,y,z": the block's only crate
+        }
         if (location == null) {
             location = Camera.getTargetBlockLocation(player);
         }
+        BlockCrateRegistrar registrar = plugin.getBlockCrateRegistrar();
 
-        boolean success = plugin.getBlockCrateRegistrar().removeCrate(location, crate);
+        if (crate == null) {
+            List<Crate> crates =
+                    java.util.Optional.ofNullable(registrar.getCrates(location)).orElse(Collections.emptyList());
+            if (crates.isEmpty()) {
+                Messenger.tell(player, CustomFormat.format(CrateAPI.getMessage("core.invalid_block_location")));
+                return;
+            }
+            if (crates.size() > 1) {
+                tellCratesToRemove(player, crates, location);
+                return;
+            }
+            crate = crates.get(0);
+        }
+
+        boolean success = registrar.removeCrate(location, crate);
         String message = CrateAPI.getMessage(success ? "core.successful_block_remove" : "core.invalid_block_remove");
         Messenger.tell(player, CustomFormat.format(message, crate, player));
+    }
+
+    /** A block with several crates: list them, each clickable to remove it. */
+    private static void tellCratesToRemove(Player player, List<Crate> crates, Location location) {
+        String target = String.format(
+                "%s:%d,%d,%d",
+                location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        Messenger.tell(player, CustomFormat.format(CrateAPI.getMessage("core.block_choose_crate")));
+        TextComponent line = new TextComponent("");
+        for (int i = 0; i < crates.size(); i++) {
+            String name = crates.get(i).getCrateName();
+            TextComponent button = new TextComponent("[" + name + "]");
+            button.setColor(ChatColor.YELLOW);
+            button.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/crate remove " + name + " " + target));
+            button.setHoverEvent(new HoverEvent(
+                    HoverEvent.Action.SHOW_TEXT, new ComponentBuilder("Click to remove " + name).create()));
+            if (i > 0) {
+                line.addExtra(" ");
+            }
+            line.addExtra(button);
+        }
+        Chat.send(player, line);
+    }
+
+    /** {@code world:x,y,z}, as ACF's location argument takes it; null if it isn't one. */
+    static Location parseLocation(String text) {
+        int colon = text.indexOf(':');
+        if (colon <= 0) {
+            return null;
+        }
+        org.bukkit.World world = org.bukkit.Bukkit.getWorld(text.substring(0, colon));
+        String[] xyz = text.substring(colon + 1).split(",");
+        if (world == null || xyz.length != 3) {
+            return null;
+        }
+        try {
+            return new Location(
+                    world, Double.parseDouble(xyz[0]), Double.parseDouble(xyz[1]), Double.parseDouble(xyz[2]));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    @Subcommand("edit")
+    @CommandPermission("cr.edit")
+    @CommandCompletion("@crates")
+    @Syntax("<crate>")
+    @Description("Edit a crate's rewards and their chances in a menu")
+    public void onEdit(Player player, Crate crate) {
+        com.hazebyte.crate.cratereloaded.editor.RewardEditor.open(plugin, player, crate);
     }
 
     @Subcommand("admin")

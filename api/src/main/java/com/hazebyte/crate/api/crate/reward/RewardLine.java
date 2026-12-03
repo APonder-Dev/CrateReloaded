@@ -72,7 +72,7 @@ public class RewardLine {
 		for (int i = 0; i < parts.length; i++) {
 			String current = parts[i];
 
-			if (!Tag.contains(current)) {
+			if (!Tag.contains(current) && !isCustomTag(current)) {
 				brokenParts.add(i);
 			}
 		}
@@ -97,6 +97,45 @@ public class RewardLine {
 		}
 		
 		return Messenger.trim(newParts);
+	}
+
+	private static final java.util.regex.Pattern CUSTOM_TAG =
+			java.util.regex.Pattern.compile("^\\s*([a-zA-Z][a-zA-Z0-9_-]*):\\(");
+
+	/** A part that starts like {@code name:(}: a tag, built in or custom (see {@link RewardTags}). */
+	private static boolean isCustomTag(String part) {
+		return CUSTOM_TAG.matcher(part).find();
+	}
+
+	/**
+	 * The tags that aren't built in, by lower-case name, with their values split on commas and trimmed. Custom
+	 * tags are kept even when no plugin has registered them (yet).
+	 *
+	 * @return the custom tags, in the order they appear
+	 */
+	public Map<String, List<String>> parseCustom() {
+		Map<String, List<String>> custom = new java.util.LinkedHashMap<>();
+		for (String part : splitTags()) {
+			if (part == null) {
+				continue;
+			}
+			java.util.regex.Matcher matcher = CUSTOM_TAG.matcher(part);
+			int end = part.lastIndexOf(")");
+			if (!matcher.find() || end < matcher.end()) {
+				continue;
+			}
+			String name = matcher.group(1).toLowerCase(java.util.Locale.ROOT);
+			if (Tag.getTagFromValue(name) != null) {
+				continue;
+			}
+			List<String> values = custom.computeIfAbsent(name, key -> new ArrayList<>());
+			for (String value : part.substring(matcher.end(), end).split(",")) {
+				if (!value.trim().isEmpty()) {
+					values.add(value.trim());
+				}
+			}
+		}
+		return custom;
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package com.hazebyte.crate.cratereloaded.menu;
 
 import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -98,7 +99,7 @@ public class Menu {
         if (holder instanceof MenuHolder) {
             MenuHolder menuHolder = (MenuHolder) holder;
             if (menuHolder.getMenu().equals(this)) {
-                Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, player::closeInventory, 1);
+                Scheduler.runLater(plugin, player, player::closeInventory, 1);
             }
         }
     }
@@ -138,23 +139,23 @@ public class Menu {
                     if (itemClickEvent.willClose()) {
                         close(player);
                     } else if (itemClickEvent.willGoBack()) {
-                        Bukkit.getScheduler()
-                                .scheduleSyncDelayedTask(
-                                        plugin,
-                                        () -> {
-                                            Player p = Bukkit.getPlayerExact(player.getName());
-                                            parent.open(p);
-                                        },
-                                        3);
+                        Scheduler.runLater(
+                                plugin,
+                                player,
+                                () -> {
+                                    Player p = Bukkit.getPlayerExact(player.getName());
+                                    parent.open(p);
+                                },
+                                3);
                     } else if (itemClickEvent.willGoForward()) {
-                        Bukkit.getScheduler()
-                                .scheduleSyncDelayedTask(
-                                        plugin,
-                                        () -> {
-                                            Player p = Bukkit.getPlayerExact(player.getName());
-                                            child.open(p);
-                                        },
-                                        3);
+                        Scheduler.runLater(
+                                plugin,
+                                player,
+                                () -> {
+                                    Player p = Bukkit.getPlayerExact(player.getName());
+                                    child.open(p);
+                                },
+                                3);
                     }
                 }
             }

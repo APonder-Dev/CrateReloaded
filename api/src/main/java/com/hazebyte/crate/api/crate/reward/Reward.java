@@ -55,6 +55,16 @@ public interface Reward extends PluginSerializable {
     boolean hasPermission(Player player);
 
     /**
+     * The reward's tags that aren't built in, e.g. {@code points:(25)}, for plugins that register them with
+     * {@link RewardTags}.
+     *
+     * @return the custom tags by lower-case name; empty if there are none
+     */
+    default java.util.Map<String, java.util.List<String>> getCustomTags() {
+        return java.util.Collections.emptyMap();
+    }
+
+    /**
      * Sets the list of permissions.
      *
      * @param perms the list of permissions to set

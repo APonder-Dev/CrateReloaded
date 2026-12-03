@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
@@ -100,6 +101,7 @@ public class ItemParser {
         java.util.Arrays.stream(parts).skip(2).forEach(part -> parseNbt(item, part));
         // Apply meta
         java.util.Arrays.stream(parts).skip(2).forEach(part -> parseMeta(item, part));
+        nameCustomPotion(item);
         resetPotionData();
 
         return item;
@@ -294,6 +296,38 @@ public class ItemParser {
                 item.setItemMeta(potionMeta);
             }
         }
+    }
+
+    /**
+     * A potion made only of custom effects ({@code effect:}, no {@code type:}) is a water bottle with effects: Bedrock
+     * players see "Water Bottle" and can't see the effect lore (#566). Without a {@code name:}, it is named like the
+     * vanilla potion, e.g. "Splash Potion of Swiftness". The effects themselves are unchanged.
+     */
+    private static void nameCustomPotion(ItemStack item) {
+        if (potionType != null || !(item.getItemMeta() instanceof PotionMeta)) {
+            return;
+        }
+        PotionMeta meta = (PotionMeta) item.getItemMeta();
+        if (meta.hasDisplayName() || !meta.hasCustomEffects()) {
+            return;
+        }
+        String effect = Potions.displayName(meta.getCustomEffects().get(0).getType());
+        if (effect == null) {
+            return;
+        }
+        String kind;
+        if (isTippedArrow(item)) {
+            kind = "Arrow of ";
+        } else if (PotionCompat.isSplash(item)) {
+            kind = "Splash Potion of ";
+        } else if (PotionCompat.LINGERING_POTION != null && item.getType() == PotionCompat.LINGERING_POTION) {
+            kind = "Lingering Potion of ";
+        } else {
+            kind = "Potion of ";
+        }
+        // &r: a plain (not italic) name, as the vanilla potion's
+        meta.setDisplayName(ChatColor.RESET + kind + effect);
+        item.setItemMeta(meta);
     }
 
     private static void resetPotionData() {

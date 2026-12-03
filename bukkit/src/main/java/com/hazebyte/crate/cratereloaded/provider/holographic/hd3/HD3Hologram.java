@@ -99,6 +99,16 @@ public class HD3Hologram implements HologramWrapper {
     }
 
     @Override
+    public void setTextLine(int index, String text) {
+        Object line = hologram.getLines().get(index);
+        if (line instanceof me.filoghost.holographicdisplays.api.hologram.line.TextHologramLine) {
+            ((me.filoghost.holographicdisplays.api.hologram.line.TextHologramLine) line).setText(text);
+        } else {
+            HologramWrapper.super.setTextLine(index, text);
+        }
+    }
+
+    @Override
     public boolean isDeleted() {
         return hologram.isDeleted();
     }

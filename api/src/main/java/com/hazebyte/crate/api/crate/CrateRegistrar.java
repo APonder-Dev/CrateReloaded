@@ -46,6 +46,18 @@ public interface CrateRegistrar {
     Crate getCrate(ItemStack item);
 
     /**
+     * Retrieves the crate a key item opens where several crates may share that item: the first crate that matches
+     * the item and {@code preferred} (e.g. "is set on this block"), otherwise {@link #getCrate(ItemStack)}.
+     *
+     * @param item the key item
+     * @param preferred which matching crate to prefer
+     * @return the crate, or null if the item is no crate
+     */
+    default Crate getCrate(ItemStack item, java.util.function.Predicate<Crate> preferred) {
+        return getCrate(item);
+    }
+
+    /**
      * Retrieves the specified {@link Crate} given the crate identifier name.
      * @param str Crate Identifier
      * @return {@link Crate}

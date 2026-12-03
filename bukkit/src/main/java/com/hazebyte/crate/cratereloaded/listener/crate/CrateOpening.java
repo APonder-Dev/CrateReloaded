@@ -2,9 +2,9 @@ package com.hazebyte.crate.cratereloaded.listener.crate;
 
 import com.hazebyte.crate.api.crate.Crate;
 import com.hazebyte.crate.api.crate.CrateRegistrar;
-import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.component.RateLimitServiceComponent;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.Location;
@@ -43,7 +43,8 @@ public final class CrateOpening {
         if (rateLimit.isRateLimited(player.getUniqueId())) {
             double timeLeft = ((double) rateLimit.getMillisTilRateIsLifted(player.getUniqueId())) / 1000;
             String message = CorePlugin.getPlugin().getMessage("core.cooldown");
-            Messenger.tell(player, message.replace("{cooldown}", String.format("%.2f", timeLeft)));
+            CrateMessages.tellLimited(
+                    player, "core.cooldown", message.replace("{cooldown}", String.format("%.2f", timeLeft)));
             return true;
         }
         rateLimit.request(player.getUniqueId());

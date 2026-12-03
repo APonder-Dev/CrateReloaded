@@ -16,6 +16,7 @@ import com.hazebyte.crate.cratereloaded.claim.CrateClaim;
 import com.hazebyte.crate.cratereloaded.cmd.CrateCommandManager;
 import com.hazebyte.crate.cratereloaded.compat.BuildFamily;
 import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.component.impl.FilePluginSettingComponentImpl;
 import com.hazebyte.crate.cratereloaded.crate.BlockCrateHandler;
 import com.hazebyte.crate.cratereloaded.crate.CrateHandler;
@@ -321,6 +322,8 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
     public void onDisable() {
         // Clear world load listeners
         WorldLoadListener.clear();
+        com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming.stop();
+        com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.stop();
 
         // Startup may have stopped early (wrong build family, or an exception), so each step is guarded.
         // Settle animations still running (pay out or keep their claim), then let claim writes reach disk.
@@ -367,7 +370,7 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
         hologramProvider = null;
 
         // Cancel all scheduled tasks
-        Bukkit.getScheduler().cancelTasks(this);
+        Scheduler.cancelAll(this);
 
         // Cancelled tasks orphan legacy animation tracking; clear it so a reload doesn't strand players
         Animation.clearTracked();
@@ -475,6 +478,20 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
 
             // Set up command handler
             commandHandler = new CrateCommandManager(this);
+
+            getServer()
+                    .getPluginManager()
+                    .registerEvents(new com.hazebyte.crate.cratereloaded.crate.reward.CustomRewardTags(), this);
+            getServer()
+                    .getPluginManager()
+                    .registerEvents(new com.hazebyte.crate.cratereloaded.editor.RewardEditor.EditorListener(), this);
+
+            // Colours in motion on holograms (#584): crate.hologram.animation-speed ticks, 0 = off
+            com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.start(
+                    this, getSettings().getHologramAnimationSpeed());
+
+            // TPS for crate.lag-compensation (#546)
+            com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming.start(this);
 
             // Mark plugin as ready
             ready();

@@ -53,6 +53,10 @@ public class ConfigConstants {
     public static final String CRATE_ITEM_FRAME_CONTROL_KEY = "crate.item-frame";
     public static final String CRATE_HOTBAR_CONTROL_KEY = "crate.hotbar";
     public static final String CRATE_PRIVATE_SOUNDS_KEY = "crate.private-sounds";
+    public static final String MESSAGE_COOLDOWN_KEY = "message-cooldown";
+    public static final String CRATE_LAG_COMPENSATION_KEY = "crate.lag-compensation";
+    public static final String CRATE_HOLOGRAM_ANIMATION_SPEED_KEY = "crate.hologram.animation-speed";
+    public static final String GIVE_CONSOLE_OUTPUT_KEY = "give-console-output";
     public static final String CRATE_SHULKER_CONTROL_KEY = "crate.shulker";
     public static final String CRATE_PUSHBACK_ENABLED_KEY = "crate.pushback.enabled";
     public static final String CRATE_PUSHBACK_X_MODIFIER_KEY = "crate.pushback.x";

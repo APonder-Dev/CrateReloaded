@@ -5,7 +5,7 @@ import com.hazebyte.crate.api.crate.Crate;
 import com.hazebyte.crate.api.crate.CrateAction;
 import com.hazebyte.crate.api.crate.CrateType;
 import com.hazebyte.crate.api.event.CrateInteractEvent;
-import com.hazebyte.crate.api.util.Messenger;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import org.bukkit.Bukkit;
@@ -55,7 +55,8 @@ public class MysteryListener extends CrateListener {
         // If the player does not have any free slots and it's an open action
         if (PlayerUtil.getSlotsLeft(player) <= 0) {
             String message = CrateAPI.getMessage("core.inventory_insufficient_space");
-            Messenger.tell(player, CustomFormat.format(message, crate, player));
+            CrateMessages.tellLimited(
+                    player, "core.inventory_insufficient_space", CustomFormat.format(message, crate, player));
             event.setCancelled(true);
             return;
         }

@@ -38,6 +38,16 @@ public class RewardV2 {
     @Builder.Default
     List<String> inclusivePermissions = Collections.emptyList();
 
+    /** Keys of the crate's effects to play when this reward is won ({@code win-effect}). */
+    @NonNull
+    @Builder.Default
+    List<String> winEffects = Collections.emptyList();
+
+    /** Tags that aren't built in, for plugins that register them (RewardTags, #565). */
+    @NonNull
+    @Builder.Default
+    java.util.Map<String, List<String>> customTags = Collections.emptyMap();
+
     @NonNull
     @Builder.Default
     List<String> broadcastMessage = Collections.emptyList();

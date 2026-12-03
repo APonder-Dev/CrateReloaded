@@ -25,6 +25,14 @@ public enum Tag {
      */
 	PERMISSION("permission"),
     /**
+     * Permissions a player must all have to win the reward.
+     */
+	REQUIRE_PERMISSION("require-permission"),
+    /**
+     * Keys of the crate's effects to play when the reward is won.
+     */
+	WIN_EFFECT("win-effect"),
+    /**
      * Represents an opening message.
      */
 	MESSAGE("msg"),

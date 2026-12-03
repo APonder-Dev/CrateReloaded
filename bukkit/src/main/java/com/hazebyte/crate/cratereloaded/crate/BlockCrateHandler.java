@@ -13,6 +13,7 @@ import com.hazebyte.crate.cratereloaded.model.Config;
 import com.hazebyte.crate.cratereloaded.model.CrateImpl;
 import com.hazebyte.crate.cratereloaded.model.CrateV2;
 import com.hazebyte.crate.cratereloaded.parser.BlockCrateParser;
+import com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator;
 import com.hazebyte.crate.cratereloaded.provider.holographic.HologramWrapper;
 import com.hazebyte.crate.cratereloaded.util.ConfigConstants;
 import com.hazebyte.crate.cratereloaded.util.LocationUtil;
@@ -128,7 +129,13 @@ public class BlockCrateHandler implements BlockCrateRegistrar {
 
     @Override
     public boolean setCrate(Location location, Crate crate, boolean save) {
-        if (location == null || crate == null || location.getBlock().isEmpty()) {
+        if (location == null || crate == null) {
+            return false;
+        }
+        // On Folia only the region's own thread may read the block (#592). Crates loaded from location.yml at
+        // startup or on reload were checked when they were bound, so the check is skipped there.
+        if (com.hazebyte.crate.cratereloaded.compat.Scheduler.ownsLocation(location)
+                && location.getBlock().isEmpty()) {
             return false;
         }
 
@@ -339,6 +346,12 @@ public class BlockCrateHandler implements BlockCrateRegistrar {
                 Optional<? extends HologramWrapper> optional =
                         plugin.getHolographicProvider().createHologram(hologramLocation);
                 hologramText.forEach(text -> optional.ifPresent(hologram -> hologram.addTextLine(text)));
+                if (crate instanceof com.hazebyte.crate.cratereloaded.model.CrateImpl) {
+                    optional.ifPresent(hologram -> HologramColorAnimator.track(
+                            hologram,
+                            crate,
+                            ((com.hazebyte.crate.cratereloaded.model.CrateImpl) crate).getRawHolographicText()));
+                }
                 createdHolographics = true;
             }
         }

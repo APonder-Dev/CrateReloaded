@@ -7,6 +7,7 @@ import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.api.result.RewardExecutorResult;
 import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.component.GivePlayerItemsComponent;
 import com.hazebyte.crate.cratereloaded.component.OpenCrateComponent;
 import com.hazebyte.crate.cratereloaded.component.model.CrateOpenRequest;
@@ -14,8 +15,10 @@ import com.hazebyte.crate.cratereloaded.component.model.CrateOpenResponse;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.Animation;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.prebuilt.CsgoAnimationGenerator;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.prebuilt.RouletteAnimationGenerator;
+import com.hazebyte.crate.cratereloaded.crate.reward.CustomRewardTags;
 import com.hazebyte.crate.cratereloaded.model.*;
 import com.hazebyte.crate.cratereloaded.util.CommandUtil;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.StringUtils;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import java.util.EnumSet;
@@ -25,7 +28,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import lombok.NonNull;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -98,7 +100,7 @@ public class OpenCrateComponentImpl implements OpenCrateComponent {
                     request.getLocation(),
                     (e) -> crate.runEffect(request.getLocation(), Category.OPEN, request.getPlayer()));
         };
-        Bukkit.getScheduler().runTaskLater(plugin, runnable, 3L);
+        Scheduler.runLater(plugin, runnable, 3L); // global: it also handles a player who left
 
         return CrateOpenResponse.builder().build();
     }
@@ -130,6 +132,7 @@ public class OpenCrateComponentImpl implements OpenCrateComponent {
 
         /* Run messages */
         ((RewardImpl) reward).runMessage(player);
+        CustomRewardTags.run(player, reward, reward.getCustomTags());
         if (reward.getBroadcastMessage().size() > 0 || reward.getOpenMessage().size() > 0) {
             rewardResults.add(RewardExecutorResult.MESSAGES_EXECUTED);
         }
@@ -155,12 +158,14 @@ public class OpenCrateComponentImpl implements OpenCrateComponent {
         rewardV2.getBroadcastMessage().stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))
                 .map(s -> CustomFormat.format(s, player, this))
-                .forEach(Messenger::broadcast);
+                .forEach(CrateMessages::broadcast);
 
         rewardV2.getOpenMessage().stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))
                 .map(s -> CustomFormat.format(s, player, this))
                 .forEach(s -> Messenger.tell(player, s));
+
+        CustomRewardTags.run(player, CorePlugin.REWARD_MAPPER.toImplementation(rewardV2), rewardV2.getCustomTags());
     }
 
     @Override
@@ -171,7 +176,7 @@ public class OpenCrateComponentImpl implements OpenCrateComponent {
                 .map(s -> CustomFormat.format(s, crateV2))
                 .map(s -> CustomFormat.format(s, rewards))
                 .map(s -> StringUtils.formatString(player, s))
-                .forEach(Messenger::broadcast);
+                .forEach(CrateMessages::broadcast);
 
         crateV2.getOpenMessage().stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))

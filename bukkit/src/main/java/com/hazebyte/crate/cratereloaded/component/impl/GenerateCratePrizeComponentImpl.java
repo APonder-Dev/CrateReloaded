@@ -36,7 +36,7 @@ public class GenerateCratePrizeComponentImpl implements GenerateCratePrizeCompon
 
         if (addConstantRewards) {
             winnings.addAll(crate.getConstantRewards().stream()
-                    .filter(reward -> !reward.hasPermission(player))
+                    .filter(reward -> player == null || !reward.hasPermission(player))
                     .collect(Collectors.toList()));
         }
 
@@ -54,7 +54,8 @@ public class GenerateCratePrizeComponentImpl implements GenerateCratePrizeCompon
 
             if (prizePool.size() <= 0) {
                 String errorMessage = String.format(
-                        "Prize pool is empty for player [%s] and crate [%s].", player.getName(), crate.getCrateName());
+                        "Prize pool is empty for player [%s] and crate [%s].",
+                        player == null ? "-" : player.getName(), crate.getCrateName());
                 plugin.getLogger().warning(errorMessage);
                 break;
             }

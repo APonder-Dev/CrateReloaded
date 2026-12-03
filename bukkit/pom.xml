@@ -178,6 +178,13 @@
       <version>${mockbukkit.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- SQL claim storage tests (Spigot and Paper ship SQLite and MySQL drivers at runtime) -->
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>3.49.1.0</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -200,6 +207,9 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <skip>${crate.skipServerTests}</skip>
+          <!-- Load tests (@Tag("stress")) run only when asked: -Dcrate.testGroups=stress -->
+          <groups>${crate.testGroups}</groups>
+          <excludedGroups>${crate.excludedTestGroups}</excludedGroups>
         </configuration>
       </plugin>
       <plugin>

@@ -10,6 +10,7 @@ import com.hazebyte.crate.api.util.Messenger;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.crate.reward.RewardParser;
 import com.hazebyte.crate.cratereloaded.serialization.RewardSerialization;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.MoreObjects;
 import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import com.hazebyte.crate.cratereloaded.util.format.ItemFormatter;
@@ -90,6 +91,10 @@ public class RewardImpl implements Reward {
         return line;
     }
 
+    /**
+     * Whether the player is kept from winning this reward by permission: they have one of the {@code permission:}
+     * nodes, or lack one of the {@code require-permission:} nodes.
+     */
     @Override
     public boolean hasPermission(Player player) {
         for (String permission : model.getPermissions()) {
@@ -97,8 +102,37 @@ public class RewardImpl implements Reward {
                 return true;
             }
         }
-
+        for (String permission : model.getRequiredPermissions()) {
+            if (!player.hasPermission(permission)) {
+                return true;
+            }
+        }
         return false;
+    }
+
+    @Override
+    public java.util.Map<String, List<String>> getCustomTags() {
+        return model.getCustomTags();
+    }
+
+    public void setCustomTags(java.util.Map<String, List<String>> tags) {
+        model.setCustomTags(tags == null ? new java.util.LinkedHashMap<>() : tags);
+    }
+
+    public List<String> getWinEffects() {
+        return model.getWinEffects();
+    }
+
+    public void setWinEffects(List<String> keys) {
+        model.setWinEffects(keys == null ? Collections.emptyList() : keys);
+    }
+
+    public List<String> getRequiredPermissions() {
+        return model.getRequiredPermissions();
+    }
+
+    public void setRequiredPermissions(List<String> permissions) {
+        model.setRequiredPermissions(permissions == null ? Collections.emptyList() : permissions);
     }
 
     @Override
@@ -278,7 +312,7 @@ public class RewardImpl implements Reward {
         this.getBroadcastMessage().stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))
                 .map(s -> CustomFormat.format(s, player, this))
-                .forEach(Messenger::broadcast);
+                .forEach(CrateMessages::broadcast);
 
         this.getOpenMessage().stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))

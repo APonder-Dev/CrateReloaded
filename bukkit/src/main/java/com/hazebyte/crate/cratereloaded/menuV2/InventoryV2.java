@@ -57,8 +57,12 @@ public class InventoryV2 implements InventoryHandler {
 
     @Override
     public void onClick(@NonNull InventoryClickEvent event) {
-        if (buttons.containsKey(event.getSlot())) {
-            buttons.get(event.getSlot()).onClick(event);
+        // A click in the player's own inventory has a slot number too: it must not press the menu's button.
+        if (event.getRawSlot() < 0 || event.getRawSlot() >= inventorySize) {
+            return;
+        }
+        if (buttons.containsKey(event.getRawSlot())) {
+            buttons.get(event.getRawSlot()).onClick(event);
         }
     }
 }

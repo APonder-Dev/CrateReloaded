@@ -8,7 +8,9 @@ import com.hazebyte.crate.cratereloaded.menu.Size;
 import com.hazebyte.crate.cratereloaded.menu.buttons.CloseMenuButton;
 import com.hazebyte.crate.cratereloaded.menu.buttons.PageButton;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class PaginationPage extends Menu implements Itemable {
@@ -17,6 +19,9 @@ public class PaginationPage extends Menu implements Itemable {
     private final List<Button> queue;
     protected final PluginSettingComponent settings;
     protected boolean hasNavButtons;
+
+    /** Extra buttons for the bottom row, by position 0-8 (#528); shown on every page. */
+    protected Map<Integer, Button> rowButtons = new HashMap<>();
 
     public PaginationPage(JavaPlugin plugin, String name, Size size, PluginSettingComponent settings) {
         super(plugin, name, size);
@@ -32,6 +37,7 @@ public class PaginationPage extends Menu implements Itemable {
         this.index = index;
         this.queue = queue;
         this.hasNavButtons = settings.isMenuInteractionEnabled();
+        this.rowButtons = page.rowButtons;
     }
 
     public void addToQueue(Button button) {
@@ -64,6 +70,7 @@ public class PaginationPage extends Menu implements Itemable {
         final int NEXT = SIZE - 4, CLOSE = SIZE - 5, PREVIOUS = SIZE - 6;
 
         this.setItem(CLOSE, new CloseMenuButton(settings.getPreviewCloseButton()));
+        rowButtons.forEach((position, button) -> this.setItem(SIZE - Grid.ROWS + position, button));
 
         if (super.hasParent()) {
             this.setItem(PREVIOUS, new PageButton(plugin, settings.getPreviewBackButton(), super.getParent()));

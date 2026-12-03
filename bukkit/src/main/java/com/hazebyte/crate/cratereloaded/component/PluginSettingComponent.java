@@ -75,6 +75,18 @@ public interface PluginSettingComponent {
     /** {@code crate.private-sounds}: crate sounds are heard only by the player opening the crate (#597). */
     boolean isPrivateCrateSounds();
 
+    /** {@code message-cooldown}: seconds before the same "no key" / "inventory full" message is sent again (#518). */
+    double getMessageCooldown();
+
+    /** {@code crate.lag-compensation}: below 20 TPS, animation frames come sooner so animations keep their pace. */
+    boolean isAnimationLagCompensation();
+
+    /** {@code crate.hologram.animation-speed}: ticks between colour steps of animated hologram lines; 0 = off. */
+    long getHologramAnimationSpeed();
+
+    /** {@code give-console-output}: what {@code /crate give} tells the console: all, failures or none (#464). */
+    String getGiveConsoleOutput();
+
     boolean isPushbackInteractionEnabled();
 
     double getPushbackXModifier();

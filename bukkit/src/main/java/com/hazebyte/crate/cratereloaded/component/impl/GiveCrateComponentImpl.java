@@ -77,6 +77,7 @@ public class GiveCrateComponentImpl implements GiveCrateComponent {
         if (event.isCancelled()) return;
 
         StringBuilder status = new StringBuilder("&5STATUS: ");
+        boolean failed = false;
         boolean isInventoryFull = offlinePlayer.isOnline() && PlayerUtil.isInventoryFull(offlinePlayer.getPlayer());
         boolean isHandlingClaims =
                 settings.isHandlingClaims() && (!offlinePlayer.isOnline() || sendToClaim || isInventoryFull);
@@ -89,7 +90,7 @@ public class GiveCrateComponentImpl implements GiveCrateComponent {
             future.thenAccept(claim -> {
                         if (!offlinePlayer.isOnline()) {
                             String message = CrateAPI.getMessage("core.claim_offline_player");
-                            Messenger.tell(sender, CustomFormat.format(message, offlinePlayer));
+                            tellSender(sender, CustomFormat.format(message, offlinePlayer), false);
                         } else {
                             plugin.getClaimManager()
                                     .getClaims(player)
@@ -103,7 +104,7 @@ public class GiveCrateComponentImpl implements GiveCrateComponent {
                                         return null;
                                     });
                             String message = CrateAPI.getMessage("core.claim_online_player");
-                            Messenger.tell(sender, CustomFormat.format(message, player));
+                            tellSender(sender, CustomFormat.format(message, player), false);
                         }
                     })
                     .exceptionally(throwable -> {
@@ -112,10 +113,11 @@ public class GiveCrateComponentImpl implements GiveCrateComponent {
                                         Level.SEVERE,
                                         String.format("Failed to save claim for player %s", offlinePlayer.getName()),
                                         throwable);
-                        Messenger.tell(
+                        tellSender(
                                 sender,
                                 String.format(
-                                        "&cFailed to save claim for %s. Please try again.", offlinePlayer.getName()));
+                                        "&cFailed to save claim for %s. Please try again.", offlinePlayer.getName()),
+                                true);
                         return null;
                     });
 
@@ -129,23 +131,39 @@ public class GiveCrateComponentImpl implements GiveCrateComponent {
             } else if (results.contains(GiveItemExecutorResult.PUT_INTO_PLAYER_CLAIM)) {
                 Messenger.tell(player, CrateAPI.getMessage("core.claim_inventory_full"));
             }
+            failed = results.isEmpty();
             status.append(
-                    results.size() > 0
+                    !failed
                             ? "&aSUCCESS.&r"
                             : "&4UNSUCCESSFUL" + (settings.isHandlingClaims() ? "(CLAIM)" : "(DROPPED TO GROUND)"));
         }
 
         if (!(sender.equals(player))) {
             // Tell the sender that we gave the crate
-            Messenger.tell(
+            tellSender(
                     sender,
                     CustomFormat.format(
                             status.insert(0, "{p} You have given a {crate} to {player}. ")
                                     .toString(),
                             crate,
                             player,
-                            offlinePlayer));
+                            offlinePlayer),
+                    failed);
         }
+    }
+
+    /**
+     * Tells the sender how a give went. The console (vote and shop plugins give keys from it) gets what
+     * {@code give-console-output} allows: {@code all}, {@code failures} or {@code none} (#464). Players always do.
+     */
+    private void tellSender(CommandSender sender, String message, boolean failure) {
+        if (!(sender instanceof Player)) {
+            String output = settings.getGiveConsoleOutput();
+            if ("none".equals(output) || ("failures".equals(output) && !failure)) {
+                return;
+            }
+        }
+        Messenger.tell(sender, message);
     }
 
     private Optional<CompletableFuture<Claim>> giveCrateToOfflinePlayer(

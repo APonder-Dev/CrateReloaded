@@ -1,6 +1,7 @@
 package com.hazebyte.crate.cratereloaded.component.impl;
 
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.component.RateLimitServiceComponent;
 import java.util.HashMap;
@@ -51,7 +52,7 @@ public class SimpleRateLimitServiceComponentImpl implements RateLimitServiceComp
 
     private void startTaskTimerToClearMap() {
         // Drop only expired entries: clearing the whole map lifted every active cooldown at once.
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::pruneExpired, taskDelay, taskPeriod);
+        Scheduler.runTimer(plugin, this::pruneExpired, taskDelay, taskPeriod);
     }
 
     void pruneExpired() {

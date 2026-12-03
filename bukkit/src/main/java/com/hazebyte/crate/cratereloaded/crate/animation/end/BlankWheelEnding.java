@@ -5,6 +5,7 @@ import com.hazebyte.crate.api.crate.reward.Reward;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTask;
+import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming;
 import com.hazebyte.crate.cratereloaded.crate.animation.BaseScroller;
 import java.util.Collections;
 import java.util.List;
@@ -26,13 +27,13 @@ public class BlankWheelEnding extends BlankEnding {
     public void startClosing(Player player, Location location, Reward reward, Inventory inventory) {
         BlankWheelEndingTask task = new BlankWheelEndingTask(
                 this, inventory, player, this.length, location, Collections.singletonList(reward));
-        task.runTaskLater(CorePlugin.getPlugin(), this.length);
+        task.runTaskLater(CorePlugin.getPlugin(), AnimationTiming.delay(this.length));
     }
 
     @Override
     public void startClosing(Player player, Location location, List<Reward> rewards, Inventory inventory) {
         BlankWheelEndingTask task = new BlankWheelEndingTask(this, inventory, player, this.length, location, rewards);
-        task.runTaskLater(CorePlugin.getPlugin(), this.length);
+        task.runTaskLater(CorePlugin.getPlugin(), AnimationTiming.delay(this.length));
     }
 
     @Override

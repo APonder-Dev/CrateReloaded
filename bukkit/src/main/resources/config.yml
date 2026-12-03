@@ -36,6 +36,14 @@ decimal-format: '#'
 # How long a player has to wait between actions
 cooldown: 1.0
 
+# Seconds before the same "you need a key", "wrong key", "inventory full" or cooldown message is sent to a player
+# again, so clicking a crate repeatedly doesn't flood their chat. 0 = send it every time.
+message-cooldown: 0
+
+# What /crate give tells the console (vote and shop plugins give keys from it): all, failures or none.
+# Players who run the command always see the result.
+give-console-output: all
+
 # The plugin to utilize for holograms: DecentHolograms, HolographicDisplays (2.x or 3.x), FancyHolograms (servers on
 # Java 21+) or CMI. If it isn't installed, the first of these that is installed is used.
 hologram-plugin: 'DecentHolograms'
@@ -66,6 +74,19 @@ claim:
 
   # Menu name
   menu: 'Claim Rewards!'
+
+  # Where claims are kept: yaml (a file per player in plugins/CrateReloaded/claims), sqlite (claims.db) or
+  # mysql (a database several servers can share). Takes effect on restart. Existing YAML claims are not moved.
+  storage:
+    type: yaml
+    table: cratereloaded_claims
+    mysql:
+      host: localhost
+      port: 3306
+      database: minecraft
+      username: root
+      password: ''
+      properties: 'useSSL=false&characterEncoding=utf8'
 
   # Remind users that they have rewards to claim
   reminder:
@@ -116,6 +137,10 @@ crate:
   # Crate sounds (effects with class: Sound) are heard only by the player opening the crate.
   # false = everyone nearby hears them.
   private-sounds: false
+
+  # Lag compensation: when the server runs below 20 TPS, animation frames come sooner so animations keep their
+  # pace. The frames and the prize are unchanged.
+  lag-compensation: true
 
   # Animation Exiting
   # Allows players to exit animations that have not yet been completed
@@ -168,6 +193,10 @@ crate:
 
   # Hologram Settings
   hologram:
+
+    # Ticks between colour steps of hologram lines that use MiniMessage <rainbow> or <gradient:...>, so their
+    # colours move. Needs Paper 1.18.2 or newer. 0 = colours stay still.
+    animation-speed: 4
 
     # Modifier
     # Holograms are set to be centered, one block above the target location

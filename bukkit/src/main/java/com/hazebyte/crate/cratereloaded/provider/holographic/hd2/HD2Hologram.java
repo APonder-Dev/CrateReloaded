@@ -102,6 +102,16 @@ public class HD2Hologram implements HologramWrapper {
     }
 
     @Override
+    public void setTextLine(int index, String text) {
+        com.gmail.filoghost.holographicdisplays.api.line.HologramLine line = hologram.getLine(index);
+        if (line instanceof com.gmail.filoghost.holographicdisplays.api.line.TextLine) {
+            ((com.gmail.filoghost.holographicdisplays.api.line.TextLine) line).setText(text);
+        } else {
+            HologramWrapper.super.setTextLine(index, text);
+        }
+    }
+
+    @Override
     public boolean isDeleted() {
         return hologram.isDeleted();
     }

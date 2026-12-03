@@ -18,13 +18,16 @@ import com.hazebyte.crate.cratereloaded.menu.Size;
 import com.hazebyte.crate.cratereloaded.menu.pages.ConfirmationPage;
 import com.hazebyte.crate.cratereloaded.menu.pages.CratesPreviewPage;
 import com.hazebyte.crate.cratereloaded.model.Config;
+import com.hazebyte.crate.cratereloaded.model.CrateImpl;
 import com.hazebyte.crate.cratereloaded.model.CrateV2;
+import com.hazebyte.crate.cratereloaded.model.OpenCost;
 import com.hazebyte.crate.cratereloaded.model.RewardImpl;
 import com.hazebyte.crate.cratereloaded.model.mapper.CrateMapper;
 import com.hazebyte.crate.cratereloaded.parser.YamlCrateV2ParserImpl;
 import com.hazebyte.crate.cratereloaded.util.ConfigConstants;
 import com.hazebyte.crate.cratereloaded.util.MoreObjects;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
+import com.hazebyte.crate.cratereloaded.util.format.CustomFormat;
 import com.hazebyte.crate.cratereloaded.util.item.ItemUtil;
 import com.hazebyte.crate.utils.NumberGenerator;
 import java.util.ArrayList;
@@ -63,6 +66,18 @@ public class CrateHandler implements CrateRegistrar {
     // This caches the materials for crates.
     // This will prevent checking invalid items.
     private final Set<Material> materialCache;
+
+    // Materials of crate items without item meta (a plain item can only match those), for a cheap first check (#604)
+    private final Set<Material> plainItemMaterials = Collections.newSetFromMap(new ConcurrentHashMap<>());
+
+    // Items recently found to be no crate, so each click on the same item doesn't compare it with every crate (#604)
+    private final Map<String, Boolean> missCache =
+            Collections.synchronizedMap(new java.util.LinkedHashMap<String, Boolean>(256, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+                    return size() > 2048;
+                }
+            });
 
     // V2 Parser
     private final YamlCrateV2ParserImpl crateV2Parser;
@@ -160,6 +175,21 @@ public class CrateHandler implements CrateRegistrar {
     }
 
     @Override
+    public Crate getCrate(ItemStack item, java.util.function.Predicate<Crate> preferred) {
+        Crate primary = getCrate(item);
+        if (primary == null || preferred.test(primary)) {
+            return primary;
+        }
+        // Several crates can use the same key item (#538): prefer one that fits, e.g. is set on the clicked block.
+        for (Crate crate : crates) {
+            if (crate != primary && crate.getType() == primary.getType() && crate.is(item) && preferred.test(crate)) {
+                return crate;
+            }
+        }
+        return primary;
+    }
+
+    @Override
     public Crate getCrate(ItemStack item) {
         // Item is null. Likely not a call from PlayerInteractEvent but API
         if (item == null) {
@@ -176,6 +206,12 @@ public class CrateHandler implements CrateRegistrar {
             return null;
         }
 
+        // A plain item (no name, lore, ...) can only be a crate whose item is plain too. hasItemMeta() doesn't copy
+        // the meta, unlike everything below.
+        if (!item.hasItemMeta() && !plainItemMaterials.contains(item.getType())) {
+            return null;
+        }
+
         String itemKey;
         try {
             itemKey = ItemUtil.toKeyString(item);
@@ -185,6 +221,9 @@ public class CrateHandler implements CrateRegistrar {
         Crate value = itemCache.get(itemKey);
         if (value != null) {
             return value;
+        }
+        if (missCache.containsKey(itemKey)) {
+            return null;
         }
 
         // Handle custom check level
@@ -197,6 +236,7 @@ public class CrateHandler implements CrateRegistrar {
             }
         }
 
+        missCache.put(itemKey, Boolean.TRUE);
         return null;
     }
 
@@ -260,6 +300,10 @@ public class CrateHandler implements CrateRegistrar {
 
         crates.add(crate);
         materialCache.add(crate.getItem().getType());
+        if (!crate.getItem().hasItemMeta()) {
+            plainItemMaterials.add(crate.getItem().getType());
+        }
+        missCache.clear();
         nameCache.put(crate.getCrateName(), crate);
         itemCache.put(ItemUtil.toKeyString(crate.getItem()), crate);
     }
@@ -270,8 +314,13 @@ public class CrateHandler implements CrateRegistrar {
         // Rebuild instead of removing the material: other crates may share it (e.g. three NETHER_STAR keys),
         // and removing it made every remaining crate of that material unrecognisable.
         materialCache.clear();
+        plainItemMaterials.clear();
+        missCache.clear();
         for (Crate other : crates) {
             materialCache.add(other.getItem().getType());
+            if (!other.getItem().hasItemMeta()) {
+                plainItemMaterials.add(other.getItem().getType());
+            }
         }
         for (CrateV2 other : cratesV2.values()) {
             if (!other.getCrateName().equals(crate.getCrateName())) {
@@ -303,6 +352,10 @@ public class CrateHandler implements CrateRegistrar {
         nameCacheV2.put(crateV2.getCrateName(), crateV2);
         itemCacheV2.put(ItemUtil.toKeyString(crateV2.getItem()), crateV2);
         materialCache.add(crateV2.getItem().getType());
+        if (!crateV2.getItem().hasItemMeta()) {
+            plainItemMaterials.add(crateV2.getItem().getType());
+        }
+        missCache.clear();
     }
 
     /**
@@ -354,6 +407,11 @@ public class CrateHandler implements CrateRegistrar {
         String logMessage = String.format("Player [%s] is opening crate [%s]", player.getName(), crate.getCrateName());
         plugin.getLogger().finer(logMessage);
 
+        boolean forced = Boolean.TRUE.equals(settings.get("force"));
+        if (!forced && !mayOpen(crate, player)) {
+            return;
+        }
+
         if (this.generateCrateRewards(crate, player).isEmpty()) {
             Messenger.tell(player, plugin.getMessage("core.invalid_crate_reward"));
             return;
@@ -361,6 +419,10 @@ public class CrateHandler implements CrateRegistrar {
 
         ItemStack itemToRemove = getObjectFromSetting(settings, "itemToRemove", PlayerUtil.getItemInHand(player));
         Boolean shouldRemoveItem = getObjectFromSetting(settings, "shouldRemoveItem", new Boolean(true));
+        OpenCost cost = crate instanceof CrateImpl ? ((CrateImpl) crate).getOpenCost() : OpenCost.none();
+        if (!forced && !canPay(crate, cost, player, shouldRemoveItem)) {
+            return;
+        }
 
         // Get CrateV2 from storage (primary)
         CrateV2 crateV2 = getCrateV2(crate.getCrateName());
@@ -385,11 +447,107 @@ public class CrateHandler implements CrateRegistrar {
             } else {
                 PlayerUtil.removeOneFromHand(player);
             }
+            // open-cost.keys: the other keys come from the hand first, then anywhere in the inventory
+            for (int i = 1; i < cost.getKeys(); i++) {
+                removeOneKey(player, crate);
+            }
         }
+        if (!forced && response.isOpened()) {
+            if (cost.getXpLevels() > 0) {
+                player.setLevel(Math.max(0, player.getLevel() - cost.getXpLevels()));
+            }
+            if (cost.getMoney() > 0) {
+                plugin.getEconomyProvider().withdraw(player, cost.getMoney());
+            }
+        }
+    }
+
+    /** Whether the player can pay the crate's {@code open-cost}; tells them what is missing (#562). */
+    private boolean canPay(Crate crate, OpenCost cost, Player player, boolean takesKeys) {
+        if (cost.isDefault()) {
+            return true;
+        }
+        if (takesKeys && cost.getKeys() > 1 && countKeys(player, crate) < cost.getKeys()) {
+            tellCost(player, crate, "core.open_cost_keys", String.valueOf(cost.getKeys()));
+            return false;
+        }
+        if (cost.getXpLevels() > 0 && player.getLevel() < cost.getXpLevels()) {
+            tellCost(player, crate, "core.open_cost_xp", String.valueOf(cost.getXpLevels()));
+            return false;
+        }
+        if (cost.getMoney() > 0) {
+            double balance;
+            try {
+                balance = plugin.getEconomyProvider().getBalance(player).balance();
+            } catch (RuntimeException e) {
+                balance = 0;
+            }
+            if (balance < cost.getMoney()) {
+                String price = new java.text.DecimalFormat("#,##0.##").format(cost.getMoney());
+                tellCost(player, crate, "core.open_cost_money", price);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void tellCost(Player player, Crate crate, String key, String value) {
+        String message = CustomFormat.format(plugin.getMessage(key), crate, player)
+                .replace("{price}", value)
+                .replace("{needed}", value);
+        com.hazebyte.crate.cratereloaded.util.CrateMessages.tellLimited(player, key, message);
+    }
+
+    private static int countKeys(Player player, Crate crate) {
+        int count = 0;
+        for (ItemStack content : player.getInventory().getContents()) {
+            if (content != null && crate.is(content)) {
+                count += content.getAmount();
+            }
+        }
+        return count;
+    }
+
+    private static void removeOneKey(Player player, Crate crate) {
+        ItemStack hand = PlayerUtil.getItemInHand(player);
+        if (hand != null && crate.is(hand)) {
+            PlayerUtil.removeOneFromHand(player);
+            return;
+        }
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack content = contents[slot];
+            if (content != null && crate.is(content)) {
+                if (content.getAmount() <= 1) {
+                    player.getInventory().setItem(slot, null);
+                } else {
+                    content.setAmount(content.getAmount() - 1);
+                    player.getInventory().setItem(slot, content);
+                }
+                return;
+            }
+        }
+    }
+
+    /** Checks the crate's {@code open-permission}, telling the player when they lack it. */
+    private boolean mayOpen(Crate crate, Player player) {
+        String permission = crate.getOpenPermission();
+        if (permission == null || player.hasPermission(permission)) {
+            return true;
+        }
+        Messenger.tell(player, CustomFormat.format(plugin.getMessage("core.no_open_permission"), crate, player));
+        return false;
     }
 
     @Override
     public void openConfirmationPage(Crate crate, Player player, Location location) {
+        if (!mayOpen(crate, player)) {
+            return;
+        }
+        OpenCost cost = crate instanceof CrateImpl ? ((CrateImpl) crate).getOpenCost() : OpenCost.none();
+        if (!canPay(crate, cost, player, true)) {
+            return;
+        }
         ConfirmationPage page = new ConfirmationPage(
                 crate,
                 location,
@@ -420,7 +578,7 @@ public class CrateHandler implements CrateRegistrar {
                 preview(crates.get(0), player);
             } else {
                 int size = crates.size() + (settings.isMenuInteractionEnabled() ? Size.ONE_LINE.getSize() : 0);
-                CratesPreviewPage page = new CratesPreviewPage(crates, Size.fit(size), settings);
+                CratesPreviewPage page = new CratesPreviewPage(crates, Size.fit(size), settings, player);
                 page.open(player);
             }
         }

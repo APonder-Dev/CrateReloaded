@@ -7,6 +7,7 @@ import com.hazebyte.crate.api.crate.reward.Tag;
 import com.hazebyte.crate.api.util.Messages;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.error.ValidationException;
+import com.hazebyte.crate.cratereloaded.model.RewardImpl;
 import com.hazebyte.crate.cratereloaded.util.ConfigConstants;
 import com.hazebyte.crate.cratereloaded.util.StringUtils;
 import com.hazebyte.crate.cratereloaded.util.item.ItemParser;
@@ -98,6 +99,20 @@ public class RewardParser {
                     break;
                 }
 
+                case WIN_EFFECT: {
+                    if (reward instanceof RewardImpl) {
+                        ((RewardImpl) reward).setWinEffects(trimmed(values));
+                    }
+                    break;
+                }
+
+                case REQUIRE_PERMISSION: {
+                    if (reward instanceof RewardImpl) {
+                        ((RewardImpl) reward).setRequiredPermissions(trimmed(values));
+                    }
+                    break;
+                }
+
                 case PREVENT_DUPLICATE: {
                     reward.setUnique(true);
                     break;
@@ -121,6 +136,9 @@ public class RewardParser {
                             .severe(String.format(Messages.ERROR_LINE_INFO, tag, ConfigConstants.LINK_REWARD_TAGS));
                 }
             }
+        }
+        if (reward instanceof RewardImpl) {
+            ((RewardImpl) reward).setCustomTags(line.parseCustom()); // RewardTags (#565)
         }
         // TODO: refactor - this is a hack
         if (!reward.hasDisplayItem()) reward.setDisplayItem(null);
@@ -202,5 +220,20 @@ public class RewardParser {
         values[1] = substring;
 
         return values;
+    }
+
+    private static List<String> trimmed(List<String> values) {
+        List<String> trimmed = new ArrayList<>();
+        for (String value : values) {
+            if (value == null) {
+                continue;
+            }
+            for (String part : value.split(",")) { // win-effect:(a, b) and win-effect:(a), win-effect:(b)
+                if (!part.trim().isEmpty()) {
+                    trimmed.add(part.trim());
+                }
+            }
+        }
+        return trimmed;
     }
 }

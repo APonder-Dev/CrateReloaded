@@ -29,7 +29,7 @@ public class InventoryMenusV2 extends InventoryV2 {
                 .buttons(new HashMap<Integer, InventoryButtonV2>() {
                     {
                         put(10, createListCrateRewardsAdminPageButton(crateV2));
-                        put(12, InventoryButtonsV2.createNotImplementedButton());
+                        put(12, InventoryButtonsV2.createEditRewardsButton(crateV2));
                         put(14, InventoryButtonsV2.createNotImplementedButton());
                         put(16, InventoryButtonsV2.createNotImplementedButton());
                     }

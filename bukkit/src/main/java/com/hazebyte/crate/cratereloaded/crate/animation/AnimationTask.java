@@ -1,13 +1,13 @@
 package com.hazebyte.crate.cratereloaded.crate.animation;
 
 import com.hazebyte.crate.api.crate.reward.Reward;
+import com.hazebyte.crate.cratereloaded.compat.ScheduledRunnable;
 import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.scheduler.BukkitRunnable;
 
-public abstract class AnimationTask extends BukkitRunnable {
+public abstract class AnimationTask extends ScheduledRunnable {
     protected BaseScroller parent;
     protected Inventory inventory;
     protected Player player;
@@ -43,6 +43,12 @@ public abstract class AnimationTask extends BukkitRunnable {
 
     @Override
     public abstract void run();
+
+    /** On Folia the animation runs on its player's thread. */
+    @Override
+    protected org.bukkit.entity.Entity owner() {
+        return player;
+    }
 
     public abstract void update(Player player, Inventory inventory, List<Reward> rewards);
 

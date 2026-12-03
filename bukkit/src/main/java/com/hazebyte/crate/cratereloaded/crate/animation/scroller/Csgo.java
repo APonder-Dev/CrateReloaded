@@ -6,6 +6,7 @@ import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTask;
+import com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming;
 import com.hazebyte.crate.cratereloaded.crate.animation.BaseScroller;
 import java.util.List;
 import org.bukkit.Location;
@@ -97,7 +98,7 @@ public class Csgo extends BaseScroller {
 
         @Override
         public void update(Player player, Inventory inventory, List<Reward> rewards) {
-            task(this).runTaskLater(CorePlugin.getPlugin(), speed);
+            task(this).runTaskLater(CorePlugin.getPlugin(), AnimationTiming.delay(speed));
             crate.runEffect(location, Category.ANIMATION, player);
 
             shift(inventory);

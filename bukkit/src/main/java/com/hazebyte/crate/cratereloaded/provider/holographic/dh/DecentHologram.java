@@ -113,6 +113,11 @@ public class DecentHologram implements HologramWrapper {
     }
 
     @Override
+    public void setTextLine(int index, String text) {
+        DHAPI.setHologramLine(hologram, index, text);
+    }
+
+    @Override
     public boolean isDeleted() {
         return !hologram.isEnabled();
     }

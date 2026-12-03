@@ -5,6 +5,7 @@ import com.hazebyte.crate.api.crate.Crate;
 import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.api.event.CratePushbackEvent;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.util.item.ItemUtil;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -127,7 +128,7 @@ public class PlayerUtil {
      * @param delay
      */
     public static void closeInventoryLater(final Player player, long delay) {
-        Bukkit.getScheduler().runTaskLater(CorePlugin.getPlugin(), () -> player.closeInventory(), delay);
+        Scheduler.runLater(CorePlugin.getPlugin(), player, () -> player.closeInventory(), delay);
     }
 
     /**
@@ -136,7 +137,7 @@ public class PlayerUtil {
      * @param player
      */
     public static void refreshInventory(final Player player) {
-        Bukkit.getScheduler().runTask(CorePlugin.getPlugin(), () -> player.updateInventory());
+        Scheduler.run(CorePlugin.getPlugin(), player, () -> player.updateInventory());
     }
 
     /**

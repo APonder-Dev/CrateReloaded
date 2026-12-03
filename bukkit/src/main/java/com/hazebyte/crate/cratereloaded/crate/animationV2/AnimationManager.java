@@ -6,6 +6,7 @@ import com.hazebyte.crate.api.crate.reward.Reward;
 import com.hazebyte.crate.api.effect.Category;
 import com.hazebyte.crate.cratereloaded.CorePlugin;
 import com.hazebyte.crate.cratereloaded.claim.ClaimExecutor;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.crate.OpeningLedger;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.events.AnimationCloseEvent;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.events.AnimationFrameChangeEvent;
@@ -36,25 +37,21 @@ public class AnimationManager {
         this.ongoingAnimations = new ConcurrentHashMap<>();
 
         plugin.getServer().getPluginManager().registerEvents(new AnimationListener(this), plugin);
-        plugin.getServer()
-                .getScheduler()
-                .runTaskTimer( // main thread: it calls Bukkit.getPlayer
-                        plugin,
-                        () -> {
-                            new ArrayList<>(ongoingAnimations.keySet())
-                                    .stream()
-                                            .filter(uuid -> {
-                                                Player player = Bukkit.getPlayer(uuid);
-                                                return player == null
-                                                        || !player.isOnline()
-                                                        || ongoingAnimations
-                                                                .get(uuid)
-                                                                .isCancelled();
-                                            })
-                                            .forEach(ongoingAnimations::remove);
-                        },
-                        FIVE_MINUTES_TICKS,
-                        FIVE_MINUTES_TICKS);
+        Scheduler.runTimer( // main thread: it calls Bukkit.getPlayer
+                plugin,
+                () -> {
+                    new ArrayList<>(ongoingAnimations.keySet())
+                            .stream()
+                                    .filter(uuid -> {
+                                        Player player = Bukkit.getPlayer(uuid);
+                                        return player == null
+                                                || !player.isOnline()
+                                                || ongoingAnimations.get(uuid).isCancelled();
+                                    })
+                                    .forEach(ongoingAnimations::remove);
+                },
+                FIVE_MINUTES_TICKS,
+                FIVE_MINUTES_TICKS);
     }
 
     // False when the player is already animating, so the caller can reject and skip the key
@@ -103,14 +100,14 @@ public class AnimationManager {
         } else {
             // this needs to be a scheduler or else an infinite loop will happen.
             // this will close the existing inventory, reopen, close existing...
-            Bukkit.getScheduler()
-                    .runTaskLater(
-                            corePlugin,
-                            () -> corePlugin
-                                    .getJavaPluginComponent()
-                                    .getInventoryManager()
-                                    .openInventory(animationExecution.getInventoryV2(), player),
-                            1L);
+            Scheduler.runLater(
+                    corePlugin,
+                    player,
+                    () -> corePlugin
+                            .getJavaPluginComponent()
+                            .getInventoryManager()
+                            .openInventory(animationExecution.getInventoryV2(), player),
+                    1L);
         }
     }
 

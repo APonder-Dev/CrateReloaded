@@ -37,6 +37,11 @@ GATED = (
     'com/hazebyte/crate/cratereloaded/compat/PotionCompat$PotionDataApi',
     'com/hazebyte/crate/cratereloaded/compat/PotionCompat$LegacyPotions',
     'com/hazebyte/crate/cratereloaded/listener/inventory/ShulkerBoxListener',
+    # Only loaded when MiniMessage is on the server (MiniMessageText checks for it first).
+    'com/hazebyte/crate/cratereloaded/compat/MiniMessageText$Adventure',
+    # Only loaded on Folia (Scheduler checks for it first).
+    'com/hazebyte/crate/cratereloaded/compat/Scheduler$Folia',
+    'com/hazebyte/libs/aikar/acf/ACFFoliaScheduler',
 )
 
 # Methods API types inherit from JDK supertypes. API constants are never inherited from the JDK, so fields

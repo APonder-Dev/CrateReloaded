@@ -24,6 +24,11 @@ public class CustomFormat {
         Format format = new DefaultFormat(formatted);
         formatted = format.format(null);
         for (Object object : arguments) {
+            if (!hasPlaceholder(formatted)) {
+                // Every formatter below only fills in {placeholders} or PlaceholderAPI %placeholders%. Without any,
+                // skip them: building item names for an empty broadcast was most of the cost of an opening.
+                return formatted;
+            }
             if (object == null) {
                 continue;
             } else if (object instanceof CrateV2 || isTypeOfList(object, CrateV2.class)) {
@@ -46,6 +51,10 @@ public class CustomFormat {
             formatted = format.format(object);
         }
         return formatted;
+    }
+
+    static boolean hasPlaceholder(String text) {
+        return text != null && (text.indexOf('{') >= 0 || text.indexOf('%') >= 0);
     }
 
     public static List<String> format(List<String> messages, Object... arguments) {

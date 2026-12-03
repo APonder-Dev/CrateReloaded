@@ -21,6 +21,7 @@ import com.hazebyte.crate.cratereloaded.crate.animation.end.RandomWheelEnding;
 import com.hazebyte.crate.cratereloaded.provider.effect.EffectWrapper;
 import com.hazebyte.crate.cratereloaded.serialization.CrateSerialization;
 import com.hazebyte.crate.cratereloaded.util.ConfigConstants;
+import com.hazebyte.crate.cratereloaded.util.CrateMessages;
 import com.hazebyte.crate.cratereloaded.util.LocationUtil;
 import com.hazebyte.crate.cratereloaded.util.PlayerUtil;
 import com.hazebyte.crate.cratereloaded.util.StringUtils;
@@ -78,6 +79,12 @@ public class CrateImpl implements Crate {
     protected boolean purchaseable;
 
     private List<String> openMessage;
+
+    // Permission needed to open the crate; null for none
+    private String openPermission;
+
+    // open-cost: keys, experience levels and money per opening (#562)
+    private OpenCost openCost = OpenCost.none();
     private List<String> broadcastMessage;
 
     // Whether is crate is previewable
@@ -85,6 +92,15 @@ public class CrateImpl implements Crate {
 
     // The number of previewable rows
     private int previewRows = 0;
+
+    // preview.hide-unavailable: the preview leaves out rewards the viewer can't win (permission)
+    private boolean previewHideUnavailable;
+
+    // preview.lore: lines added to every reward's lore in the preview only
+    private List<String> previewLore = Collections.emptyList();
+
+    // preview.buttons: custom buttons in the preview's bottom row
+    private List<PreviewButton> previewButtons = Collections.emptyList();
 
     // Whether this crate should confirm before the player use
     private boolean confirmBeforeUse;
@@ -186,6 +202,23 @@ public class CrateImpl implements Crate {
     @Override
     public ItemStack getItem() {
         return this.item;
+    }
+
+    @Override
+    public String getOpenPermission() {
+        return openPermission;
+    }
+
+    public OpenCost getOpenCost() {
+        return openCost;
+    }
+
+    public void setOpenCost(OpenCost openCost) {
+        this.openCost = openCost == null ? OpenCost.none() : openCost;
+    }
+
+    public void setOpenPermission(String openPermission) {
+        this.openPermission = openPermission == null || openPermission.trim().isEmpty() ? null : openPermission.trim();
     }
 
     @Override
@@ -394,6 +427,32 @@ public class CrateImpl implements Crate {
     }
 
     @Override
+    public boolean isPreviewHideUnavailable() {
+        return previewHideUnavailable;
+    }
+
+    public void setPreviewHideUnavailable(boolean previewHideUnavailable) {
+        this.previewHideUnavailable = previewHideUnavailable;
+    }
+
+    @Override
+    public List<String> getPreviewLore() {
+        return previewLore;
+    }
+
+    public List<PreviewButton> getPreviewButtons() {
+        return previewButtons;
+    }
+
+    public void setPreviewButtons(List<PreviewButton> previewButtons) {
+        this.previewButtons = previewButtons == null ? Collections.emptyList() : previewButtons;
+    }
+
+    public void setPreviewLore(List<String> previewLore) {
+        this.previewLore = previewLore == null ? Collections.emptyList() : previewLore;
+    }
+
+    @Override
     public String toString() {
         return this.uuid;
     }
@@ -493,9 +552,49 @@ public class CrateImpl implements Crate {
         return CustomFormat.format(this.holographicText, this);
     }
 
+    /** The hologram lines as written in crate.yml, before placeholders and colours (for animated colours). */
+    public List<String> getRawHolographicText() {
+        return holographicText == null ? Collections.emptyList() : holographicText;
+    }
+
     @Override
     public void setHolographicText(List<String> text) {
         this.holographicText = text;
+    }
+
+    /** Plays the effects a won reward names with {@code win-effect:(key)} (#529). */
+    public void runWinEffects(Location location, Player player, Reward reward) {
+        if (!(reward instanceof RewardImpl) || location == null) {
+            return;
+        }
+        for (String key : ((RewardImpl) reward).getWinEffects()) {
+            for (Map.Entry<Category, List<String>> entry : effectCategoryToId.entrySet()) {
+                if (entry.getKey() == Category.PERSISTENT || !entry.getValue().contains(key)) {
+                    continue;
+                }
+                createEffect(entry.getKey(), key).ifPresent(effect -> {
+                    effect.setLocation(LocationUtil.getBlockCenter(location));
+                    effect.setTargetPlayer(player);
+                    effect.start();
+                });
+            }
+        }
+    }
+
+    private Optional<? extends EffectWrapper> createEffect(Category category, String effectKey) {
+        String legacyId = ConfigConstants.generateCrateEffectKey(this, category, effectKey);
+        String v2Id = ConfigConstants.generateCrateEffectKeyV2(this.getCrateName(), category, effectKey);
+        Optional<ConfigurationSection> optional =
+                CorePlugin.getJavaPluginComponent().getEffectServiceComponent().getEffectConfiguration(legacyId);
+        if (!optional.isPresent()) {
+            optional = CorePlugin.getJavaPluginComponent()
+                    .getEffectServiceComponent()
+                    .getEffectConfiguration(v2Id);
+        }
+        if (!optional.isPresent()) {
+            return Optional.empty();
+        }
+        return CorePlugin.getJavaPluginComponent().getEffectServiceComponent().createEffect(optional.get());
     }
 
     public List<EffectWrapper> getEffects(Category category) {
@@ -643,6 +742,7 @@ public class CrateImpl implements Crate {
             }
 
             CorePlugin.getJavaPluginComponent().getOpenCrateComponent().executeReward(player, reward);
+            runWinEffects(location, player, reward);
         }
         // If we claim something, send the message once
         if (claimed) {
@@ -717,7 +817,7 @@ public class CrateImpl implements Crate {
         broadcastMessages.stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))
                 .map(s -> StringUtils.formatString(player, s))
-                .forEach(Messenger::broadcast);
+                .forEach(CrateMessages::broadcast);
 
         openMessages.stream()
                 .filter(s -> !Strings.isNullOrEmpty(s))

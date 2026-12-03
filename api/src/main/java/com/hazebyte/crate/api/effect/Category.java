@@ -37,6 +37,11 @@ public enum Category {
     /**
      * State that represents when a player receives a reward.
      */
-    REWARD
+    REWARD,
+
+    /**
+     * Played only when a reward that names the effect with {@code win-effect:(key)} is won.
+     */
+    PRIZE
     ;
 }

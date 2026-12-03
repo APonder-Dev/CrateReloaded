@@ -27,6 +27,9 @@ public class RewardSerialization {
         serialized.put(Tag.ITEM.getName(), impl.getItems());
         serialized.put(Tag.COMMAND.getName(), impl.getCommands());
         serialized.put(Tag.PERMISSION.getName(), impl.getPermissions());
+        serialized.put(Tag.REQUIRE_PERMISSION.getName(), impl.getRequiredPermissions());
+        serialized.put(Tag.WIN_EFFECT.getName(), impl.getWinEffects());
+        impl.getCustomTags().forEach(serialized::put); // RewardTags (#565): kept in claims
         serialized.put(Tag.PREVENT_DUPLICATE.getName(), impl.isUnique());
         serialized.put(Tag.ALWAYS.getName(), impl.isConstant());
         serialized.put(Tag.MESSAGE.getName(), impl.getOpenMessage());

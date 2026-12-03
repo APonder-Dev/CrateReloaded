@@ -75,6 +75,34 @@ public interface Crate extends ConfigurationSerializable {
     ItemStack getItem();
 
     /**
+     * Whether the preview leaves out rewards the viewing player can't win because of permissions
+     * ({@code preview.hide-unavailable}).
+     *
+     * @return true to hide them
+     */
+    default boolean isPreviewHideUnavailable() {
+        return false;
+    }
+
+    /**
+     * Lines added to every reward's lore in the preview only ({@code preview.lore}), e.g. how to get keys.
+     *
+     * @return the lines, empty for none
+     */
+    default java.util.List<String> getPreviewLore() {
+        return java.util.Collections.emptyList();
+    }
+
+    /**
+     * Returns the permission a player needs to open this crate ({@code open-permission} in the crate's config).
+     *
+     * @return the permission, or null if anyone may open it
+     */
+    default String getOpenPermission() {
+        return null;
+    }
+
+    /**
      * Returns the cost of a crate.
      * The amount is set to zero if the amount is less than zero.
      *

@@ -294,6 +294,31 @@ public class FilePluginSettingComponentImpl implements PluginSettingComponent {
         return retrieveAndCacheKey(ConfigConstants.CRATE_PRIVATE_SOUNDS_KEY, false, false, Boolean::parseBoolean);
     }
 
+    @Override
+    public long getHologramAnimationSpeed() {
+        return retrieveAndCacheKey(
+                ConfigConstants.CRATE_HOLOGRAM_ANIMATION_SPEED_KEY, 4L, false, s -> Long.parseLong(s.trim()));
+    }
+
+    @Override
+    public boolean isAnimationLagCompensation() {
+        return retrieveAndCacheKey(ConfigConstants.CRATE_LAG_COMPENSATION_KEY, false, false, Boolean::parseBoolean);
+    }
+
+    @Override
+    public double getMessageCooldown() {
+        return retrieveAndCacheKey(ConfigConstants.MESSAGE_COOLDOWN_KEY, 0.0, false, Double::parseDouble);
+    }
+
+    @Override
+    public String getGiveConsoleOutput() {
+        return retrieveAndCacheKey(
+                ConfigConstants.GIVE_CONSOLE_OUTPUT_KEY,
+                "all",
+                false,
+                s -> s.trim().toLowerCase(java.util.Locale.ROOT));
+    }
+
     public boolean isPushbackInteractionEnabled() {
         return retrieveAndCacheKey(CRATE_PUSHBACK_ENABLED_KEY, true, true, Boolean::parseBoolean);
     }

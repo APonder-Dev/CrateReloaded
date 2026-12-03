@@ -41,7 +41,8 @@ class NpcCrateInteractionTest extends BukkitTest {
     void setUpNpc() {
         CrateRegistrar real = plugin.getCrateRegistrar();
         // Records opens and previews; everything else comes from the real crates.
-        crates = Mockito.mock(CrateRegistrar.class);
+        // Default methods (getCrate(item, preferred)) run for real on top of the stubs.
+        crates = Mockito.mock(CrateRegistrar.class, Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
         Mockito.when(crates.getCrate(any(ItemStack.class)))
                 .thenAnswer(call -> real.getCrate((ItemStack) call.getArgument(0)));
         Mockito.when(crates.getCrate(any(String.class)))

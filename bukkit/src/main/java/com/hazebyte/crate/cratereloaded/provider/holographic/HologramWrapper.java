@@ -36,6 +36,12 @@ public interface HologramWrapper {
 
     void insertTextLine(int index, String text);
 
+    /** Changes a text line's text; hologram plugins that can't do it in place replace the line. */
+    default void setTextLine(int index, String text) {
+        removeLine(index);
+        insertTextLine(index, text);
+    }
+
     boolean isDeleted();
 
     void removeLine(int index);

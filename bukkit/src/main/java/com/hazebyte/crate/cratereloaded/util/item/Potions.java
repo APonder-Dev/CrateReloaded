@@ -70,6 +70,49 @@ public class Potions {
         return XPotion.of(name).map(XPotion::getPotionEffectType).orElse(null);
     }
 
+    /** Vanilla potion names for effects whose name differs ("Potion of Swiftness", not "of Speed"). */
+    private static final Map<String, String> VANILLA_NAMES = new HashMap<>();
+
+    static {
+        VANILLA_NAMES.put("SPEED", "Swiftness");
+        VANILLA_NAMES.put("JUMP_BOOST", "Leaping");
+        VANILLA_NAMES.put("INSTANT_HEALTH", "Healing");
+        VANILLA_NAMES.put("INSTANT_DAMAGE", "Harming");
+        VANILLA_NAMES.put("UNLUCK", "Bad Luck");
+    }
+
+    /**
+     * The name an effect's potion has in game, e.g. "Swiftness" for speed or "Fire Resistance".
+     *
+     * @return the name, or null if XSeries doesn't know the effect
+     */
+    public static String displayName(PotionEffectType type) {
+        if (type == null) {
+            return null;
+        }
+        XPotion potion;
+        try {
+            potion = XPotion.of(type);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (potion == null) {
+            return null;
+        }
+        String vanilla = VANILLA_NAMES.get(potion.name());
+        if (vanilla != null) {
+            return vanilla;
+        }
+        StringBuilder name = new StringBuilder();
+        for (String word : potion.name().toLowerCase(java.util.Locale.ROOT).split("_")) {
+            if (name.length() > 0) {
+                name.append(' ');
+            }
+            name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return name.toString();
+    }
+
     public static PotionEffectType getByName(String string) {
         PotionEffectType potionEffectType;
         if (Digits.containsDigit(string)) {

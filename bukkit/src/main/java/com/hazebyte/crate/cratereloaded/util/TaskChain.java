@@ -1,6 +1,7 @@
 package com.hazebyte.crate.cratereloaded.util;
 
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -89,14 +90,14 @@ public class TaskChain {
             if (async) {
                 task.run(this);
             } else {
-                Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                Scheduler.runAsync(plugin, () -> {
                     chain.async = true;
                     task.run(chain);
                 });
             }
         } else {
             if (async) {
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                Scheduler.run(plugin, () -> {
                     chain.async = false;
                     task.run(chain);
                 });

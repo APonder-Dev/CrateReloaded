@@ -60,6 +60,7 @@ public class DefaultFormat extends Format {
                                 .getSettings()
                                 .getCalendar()
                                 .get(Calendar.YEAR)));
+        message = com.hazebyte.crate.cratereloaded.compat.MiniMessageText.apply(message); // #547
         message = ChatColor.translateAlternateColorCodes('&', message);
 
         if (ServerVersion.getVersion().gte(ServerVersion.v1_16_R1)) {

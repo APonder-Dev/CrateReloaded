@@ -1,10 +1,10 @@
 package com.hazebyte.crate.cratereloaded.listener.inventory;
 
 import com.hazebyte.crate.cratereloaded.compat.InventoryViews;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.menu.BaseHolder;
 import com.hazebyte.crate.cratereloaded.menuV2.InventoryManager;
 import lombok.NonNull;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -68,7 +68,7 @@ public class CrateGuiGuardListener implements Listener {
             return;
         }
         Player player = (Player) entity;
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Scheduler.run(plugin, player, () -> {
             if (player.isOnline()) {
                 player.updateInventory();
             }

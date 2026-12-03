@@ -3,6 +3,7 @@ package com.hazebyte.crate.cratereloaded.crate.animationV2;
 import static com.hazebyte.crate.cratereloaded.util.InventoryConstants.getValidatedTitle;
 
 import com.hazebyte.crate.cratereloaded.CorePlugin;
+import com.hazebyte.crate.cratereloaded.compat.ScheduledRunnable;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.events.AnimationCloseEvent;
 import com.hazebyte.crate.cratereloaded.crate.animationV2.events.AnimationFrameChangeEvent;
 import com.hazebyte.crate.cratereloaded.menuV2.InventoryButtonV2;
@@ -10,9 +11,8 @@ import com.hazebyte.crate.cratereloaded.menuV2.InventoryV2;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
-class AnimationExecution extends BukkitRunnable {
+class AnimationExecution extends ScheduledRunnable {
 
     @NonNull
     private final Animation animation;
@@ -43,6 +43,11 @@ class AnimationExecution extends BukkitRunnable {
         syncElapsedTime();
         cancelIfFinished();
         updateFramesAndSyncTiming();
+    }
+
+    @Override
+    protected org.bukkit.entity.Entity owner() {
+        return animation.getPlayer();
     }
 
     @Override

@@ -4,7 +4,10 @@ import com.hazebyte.crate.api.claim.Claim;
 import com.hazebyte.crate.api.claim.ClaimRegistrar;
 import com.hazebyte.crate.api.crate.Crate;
 import com.hazebyte.crate.api.crate.reward.Reward;
+import com.hazebyte.crate.cratereloaded.claim.storage.ClaimStorage;
+import com.hazebyte.crate.cratereloaded.claim.storage.sql.SqlClaimStorage;
 import com.hazebyte.crate.cratereloaded.claim.storage.yaml.YamlClaimStorage;
+import com.hazebyte.crate.cratereloaded.compat.Scheduler;
 import com.hazebyte.crate.cratereloaded.component.PluginSettingComponent;
 import com.hazebyte.crate.cratereloaded.crate.OpeningLedger;
 import com.hazebyte.crate.cratereloaded.menu.Size;
@@ -26,7 +29,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class ClaimManager implements ClaimRegistrar, OpeningLedger.PendingClaimStore {
 
     private final JavaPlugin plugin;
-    private final YamlClaimStorage claimStorage;
+    private final ClaimStorage claimStorage;
     private final ClaimExecutor claimExecutor;
     private final PluginSettingComponent settings;
 
@@ -35,19 +38,69 @@ public class ClaimManager implements ClaimRegistrar, OpeningLedger.PendingClaimS
             @NonNull ClaimExecutor claimExecutor,
             @NonNull PluginSettingComponent settings) {
         this.plugin = plugin;
-        this.claimStorage = new YamlClaimStorage(plugin, claimExecutor);
+        this.claimStorage = createStorage(plugin, claimExecutor);
         this.claimExecutor = claimExecutor;
         this.settings = settings;
 
         // Claim files used to stay parsed in memory for the whole uptime once read. Drop a player's file when they
         // leave, and sweep files read for offline players (offline gives, admins viewing claims) every five minutes.
         plugin.getServer().getPluginManager().registerEvents(new UnloadOnQuit(), plugin);
-        plugin.getServer()
-                .getScheduler()
-                .runTaskTimer(plugin, this::unloadOfflineClaimFiles, UNLOAD_PERIOD, UNLOAD_PERIOD);
+        Scheduler.runTimer(plugin, this::unloadOfflineClaimFiles, UNLOAD_PERIOD, UNLOAD_PERIOD);
     }
 
     private static final long UNLOAD_PERIOD = 20L * 60 * 5;
+
+    /**
+     * {@code claim.storage.type}: {@code yaml} (one file per player, the default), {@code sqlite} (one file for all)
+     * or {@code mysql} (shared by several servers, #556). If the database can't be reached, YAML files are used and
+     * the error is logged.
+     */
+    private static ClaimStorage createStorage(JavaPlugin plugin, ClaimExecutor claimExecutor) {
+        org.bukkit.configuration.ConfigurationSection storage =
+                plugin.getConfig().getConfigurationSection("claim.storage");
+        String type = storage == null
+                ? "yaml"
+                : storage.getString("type", "yaml").trim().toLowerCase();
+        if (type.equals("yaml")) {
+            return new YamlClaimStorage(plugin, claimExecutor);
+        }
+        try {
+            SqlClaimStorage sql;
+            String table = storage.getString("table", "cratereloaded_claims");
+            if (type.equals("mysql")) {
+                String url = String.format(
+                        "jdbc:mysql://%s:%d/%s?%s",
+                        storage.getString("mysql.host", "localhost"),
+                        storage.getInt("mysql.port", 3306),
+                        storage.getString("mysql.database", "minecraft"),
+                        storage.getString("mysql.properties", "useSSL=false&characterEncoding=utf8"));
+                sql = new SqlClaimStorage(
+                        plugin,
+                        claimExecutor,
+                        url,
+                        storage.getString("mysql.username", "root"),
+                        storage.getString("mysql.password", ""),
+                        table);
+            } else if (type.equals("sqlite")) {
+                java.io.File file = new java.io.File(plugin.getDataFolder(), "claims.db");
+                sql = new SqlClaimStorage(
+                        plugin, claimExecutor, "jdbc:sqlite:" + file.getAbsolutePath(), null, null, table);
+            } else {
+                plugin.getLogger().warning("Unknown claim.storage.type '" + type + "': using yaml");
+                return new YamlClaimStorage(plugin, claimExecutor);
+            }
+            sql.open();
+            plugin.getLogger().info("Claims are stored in " + type);
+            return sql;
+        } catch (Exception e) {
+            plugin.getLogger()
+                    .log(
+                            java.util.logging.Level.SEVERE,
+                            "Could not use the " + type + " claim storage; claims are stored in YAML files instead",
+                            e);
+            return new YamlClaimStorage(plugin, claimExecutor);
+        }
+    }
 
     private final class UnloadOnQuit implements org.bukkit.event.Listener {
         @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
@@ -152,7 +205,7 @@ public class ClaimManager implements ClaimRegistrar, OpeningLedger.PendingClaimS
                     Size size = Size.fit(totalSlots);
                     // Build the page on the main thread: its buttons format items and placeholders (Bukkit API,
                     // PlaceholderAPI), which is not safe from the claim storage thread.
-                    Bukkit.getScheduler().runTask(plugin, () -> {
+                    Scheduler.run(plugin, viewer, () -> {
                         if (viewer.isOnline()) {
                             new ClaimPage(claims, size, settings).open(viewer);
                         }
