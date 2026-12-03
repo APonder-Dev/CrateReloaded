@@ -69,6 +69,8 @@ changes. 2.4.1 is the first tagged release with all of them (and the first that 
 
 - The links in `/crate version` pointed to the original author's Discord and plugin page. They now open
   Discussions Q&A, the bug report form and the latest release.
+- `/cnpc list` showed every crate on the server for each NPC instead of only the crates set on it (fixed in the
+  2.4.1 jar re-uploaded on 2026-12-02). Which crates an NPC opens was not affected.
 
 ### Performance
 - Claim files no longer stay parsed in memory for the whole uptime once read. A player's file is dropped when they
