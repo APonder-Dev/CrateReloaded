@@ -75,7 +75,7 @@ claim:
   # Menu name
   menu: 'Claim Rewards!'
 
-  # Where claims are kept: yaml (a file per player in plugins/CrateReloaded/claims), sqlite (claims.db) or
+  # Where claims are kept: yaml (a file per player in plugins/CrateReloaded/claim), sqlite (claims.db) or
   # mysql (a database several servers can share). Takes effect on restart. Existing YAML claims are not moved.
   storage:
     type: yaml
