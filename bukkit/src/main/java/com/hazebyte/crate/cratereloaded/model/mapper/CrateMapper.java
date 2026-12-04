@@ -25,6 +25,9 @@ public interface CrateMapper {
     @Mapping(source = "forSale", target = "buyable")
     @Mapping(target = "displayItem", qualifiedByName = "unwrap")
     @Mapping(target = "displayName", qualifiedByName = "unwrap")
+    // CrateImpl's setter is setConfirmationToggle, so the names don't match on their own. Without this,
+    // confirmation.enabled in a crate file was dropped and the confirmation menu never opened.
+    @Mapping(source = "confirmBeforeUse", target = "confirmationToggle")
     CrateImpl toImplementation(CrateV2 crateV2);
 
     // The mapper sets the reward lists directly rather than via CrateImpl#addReward, so the

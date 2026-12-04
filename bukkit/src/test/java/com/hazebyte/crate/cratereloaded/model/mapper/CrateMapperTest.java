@@ -1,7 +1,9 @@
 package com.hazebyte.crate.cratereloaded.model.mapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.hazebyte.crate.api.crate.AnimationType;
 import com.hazebyte.crate.api.crate.CrateType;
@@ -114,6 +116,16 @@ class CrateMapperTest {
         // assert
         assertNotNull(crateImpl);
         assertEquals(expectedImpl, crateImpl);
+    }
+
+    // CrateImpl#equals ignores the confirmation flag, so check it on its own (confirmation.enabled was dropped).
+    @Test
+    public void toImplementation_keepsConfirmation() {
+        CrateV2 confirmed = createModel().toBuilder().confirmBeforeUse(true).build();
+        CrateV2 unconfirmed = createModel().toBuilder().confirmBeforeUse(false).build();
+
+        assertTrue(mapper.toImplementation(confirmed).hasConfirmationToggle());
+        assertFalse(mapper.toImplementation(unconfirmed).hasConfirmationToggle());
     }
 
     private CrateImpl createImpl() {

@@ -2,6 +2,14 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [Unreleased]
+
+### Fixed
+- `confirmation.enabled: true` in a crate file was ignored, so the confirmation menu never opened and the crate
+  opened straight away. The setting is now read when crates load.
+- In creative mode, clicking *Yes* in the confirmation menu said "You do not have a key" when the key was in the
+  inventory but not in the hand. *Yes* now finds the key the same way clicking the crate does.
+
 ## [2.4.2] — 2026-12-03
 
 Feature requests and bugs from the [original plugin's issue tracker](https://github.com/Hazebyte/CrateReloaded/issues)
