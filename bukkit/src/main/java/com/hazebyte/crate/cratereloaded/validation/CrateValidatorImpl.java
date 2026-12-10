@@ -80,16 +80,11 @@ public class CrateValidatorImpl implements CrateValidator<CrateV2> {
                     Error.of("Preview slots must be at least " + MIN_INVENTORY_SLOTS + ", got: " + neededSlots));
         }
 
-        if (neededSlots > MAX_INVENTORY_SLOTS) {
-            return ValidationResult.failure(Error.of("Preview slots cannot exceed "
-                    + MAX_INVENTORY_SLOTS
-                    + ", got: "
-                    + neededSlots
-                    + " (rows="
-                    + rows
-                    + ", rewards="
-                    + rewardCount
-                    + ")"));
+        // Only preview.rows itself is limited. More rewards than one menu holds is fine: the preview pages them,
+        // as the original plugin did. Counting rewards here dropped every crate with more than 54 rewards.
+        if (requestedSlots > MAX_INVENTORY_SLOTS) {
+            return ValidationResult.failure(
+                    Error.of("preview.rows cannot be more than " + MAX_INVENTORY_SLOTS / 9 + ", got: " + rows));
         }
 
         return ValidationResult.success();

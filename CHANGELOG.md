@@ -9,6 +9,9 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   opened straight away. The setting is now read when crates load.
 - In creative mode, clicking *Yes* in the confirmation menu said "You do not have a key" when the key was in the
   inventory but not in the hand. *Yes* now finds the key the same way clicking the crate does.
+- A crate with more than 54 rewards (random and constant together) did not load: the log said
+  "Preview slots cannot exceed 54" and the crate was missing (GitHub #2). Such crates load again, and the preview
+  shows 45 rewards a page with *Next* and *Back* buttons. `preview.rows` above 6 is still refused.
 
 ## [2.4.2] — 2026-12-03
 

@@ -39,7 +39,8 @@ public interface CrateValidator<T> {
 
     /**
      * Validates preview inventory slot configuration.
-     * Slots must be between 9 and 54 (Minecraft inventory limits).
+     * The preview needs at least 9 slots and {@code rows} can be at most 6. Any number of rewards is allowed: the
+     * preview pages them.
      *
      * @param rows preview rows configuration
      * @param rewardCount total number of rewards to display
