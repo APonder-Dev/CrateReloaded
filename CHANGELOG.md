@@ -2,7 +2,7 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
-## [Unreleased]
+## [2.4.3] — 2026-12-10
 
 ### Fixed
 - `confirmation.enabled: true` in a crate file was ignored, so the confirmation menu never opened and the crate

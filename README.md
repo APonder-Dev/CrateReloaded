@@ -4,7 +4,7 @@
 > [Fruit-Servers/CratePlugin](https://github.com/Fruit-Servers/CratePlugin) fork. Issue history:
 > [Hazebyte/CrateReloaded](https://github.com/Hazebyte/CrateReloaded/issues).
 
-[![Version](https://img.shields.io/badge/version-2.4.2-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.3-green.svg)](CHANGELOG.md)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8%20%E2%80%93%2026.x-orange.svg)](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)
 [![Java](https://img.shields.io/badge/Java-8%2B-blue.svg)](#which-jar-do-i-need)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -22,7 +22,7 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 ## Which jar do I need?
 
-From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.2.jar`. It runs on Paper, Spigot and Folia
+From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.3.jar`. It runs on Paper, Spigot and Folia
 from Minecraft 1.8.8 to 26.3, on whatever Java your server already uses (8 or newer). Holograms work with
 DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
 
@@ -136,7 +136,7 @@ The jar is written to `bukkit/target/CrateReloaded-<version>.jar`. To confirm it
 included), run:
 
 ```bash
-python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.2.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
+python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.3.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
 ```
 
 ### Tests

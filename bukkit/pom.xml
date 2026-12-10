@@ -5,7 +5,7 @@
   <parent>
     <artifactId>crate</artifactId>
     <groupId>com.hazebyte</groupId>
-    <version>2.4.2</version>
+    <version>2.4.3</version>
   </parent>
 
   <name>Bukkit</name>
@@ -97,7 +97,7 @@
     <dependency>
       <groupId>com.hazebyte</groupId>
       <artifactId>CrateReloadedAPI</artifactId>
-      <version>2.4.2</version>
+      <version>2.4.3</version>
     </dependency>
     <!-- Optional NPC crates. Citizens provides it at runtime; all Citizens code is in crate.npc.citizens, which is
          only loaded when Citizens is enabled. Java 8 bytecode, so every build family can compile against it. -->
