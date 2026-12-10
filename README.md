@@ -33,6 +33,7 @@ particle-free effects still play. Servers newer than 26.3 start with a warning t
 
 | Version | Status |
 |---|---|
+| Paper 26.3 | 2.4.3 jar on a real server: starts, loads all 14 test crates (one with 105 rewards), lists crates, reloads and stops cleanly |
 | Folia 26.3, 1.21.11 | 2.4.2 code on a real server: starts with crates bound to blocks in different regions, runs commands, simulations and reloads, and stops cleanly |
 | Paper 26.3 | 2.4.2 code under load: 5,000 claims written in 10 seconds with no tick over 51 ms, and 20 reloads in a row with stable memory |
 | Paper 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 | 2.4.1 universal jar: starts, loads crates, binds a crate block, runs commands and reloads cleanly, with HolographicDisplays 2.x/3.x or DecentHolograms |
