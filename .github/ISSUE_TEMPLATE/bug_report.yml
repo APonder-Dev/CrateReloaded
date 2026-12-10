@@ -17,7 +17,7 @@ body:
       options:
         - label: I searched [existing issues](https://github.com/APonder-Dev/CrateReloaded/issues?q=is%3Aissue) and this is not a duplicate.
           required: true
-        - label: I am running the [latest release](https://github.com/APonder-Dev/CrateReloaded/releases/latest) and the jar that matches my server (`mc26`, `mc121` or `mc120`).
+        - label: I am running the [latest release](https://github.com/APonder-Dev/CrateReloaded/releases/latest) (one jar for every supported server).
           required: true
 
   - type: textarea
@@ -80,7 +80,7 @@ body:
   - type: input
     id: plugin-version
     attributes:
-      label: CrateReloaded version and jar
+      label: CrateReloaded version
       description: The jar file name, or the output of `/cr version`.
       placeholder: "CrateReloaded-2.4.2.jar"
     validations:
@@ -105,7 +105,7 @@ body:
     attributes:
       label: Server version
       description: The output of `/version`.
-      placeholder: "Paper 26.1.2-55"
+      placeholder: "Paper 26.3-249"
     validations:
       required: true
 
@@ -113,7 +113,7 @@ body:
     id: java-version
     attributes:
       label: Java version
-      description: Shown near the top of the server log at startup.
+      description: Shown near the top of the server log at startup. CrateReloaded needs Java 8 or newer.
       placeholder: "25"
 
   - type: dropdown
@@ -151,7 +151,7 @@ body:
     attributes:
       label: Other plugins
       description: The output of `/plugins`, or at least hologram, economy, protection and inventory plugins.
-      placeholder: "DecentHolograms 2.9.2, Vault 1.7.3, EssentialsX 2.21.0, WorldGuard 7.0.13"
+      placeholder: "DecentHolograms 2.10.2, Vault 1.7.3, EssentialsX 2.21.0, WorldGuard 7.0.13"
 
   - type: textarea
     id: extra

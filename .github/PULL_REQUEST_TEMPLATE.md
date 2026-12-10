@@ -50,7 +50,7 @@
 <!-- What were the results of your testing? -->
 
 - [ ] Tested on local server
-- [ ] Tested with multiple Minecraft versions
+- [ ] Tested with multiple Minecraft versions (Paper, Spigot or Folia, 1.8.8 to 26.x)
 - [ ] Tested edge cases
 - [ ] All existing tests pass
 
@@ -73,7 +73,7 @@
 ### Testing
 
 - [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes (`mvn test`)
+- [ ] New and existing unit tests pass locally with my changes (`mvn verify`)
 - [ ] I have tested this on a live Minecraft server
 
 ### Documentation
