@@ -167,7 +167,7 @@ re-run it: the change itself is fine. See
 [Spotless](https://github.com/diffplug/spotless) with Palantir Java Format:
 
 ```bash
-mvn -pl bukkit,common,nms spotless:check   # check (what CI runs)
+mvn -pl bukkit,common,nms spotless:check   # check (the same check CI runs)
 mvn -pl bukkit,common,nms spotless:apply   # fix
 ```
 
