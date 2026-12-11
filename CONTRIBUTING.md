@@ -24,6 +24,7 @@ Every new issue gets `needs triage`, plus `area:` and `platform:` labels picked 
 | `needs info` | Waiting for the reporter. Replying removes it and puts the issue back in triage. With no reply for 14 days the issue is closed; reply any time to reopen the conversation. |
 | `confirmed` | Reproduced, or accepted as a feature. |
 | `in progress` | Someone is working on it. |
+| `awaiting feedback` | A fix is in or released; waiting for the reporter to confirm it works. Never closed automatically: the issue is closed once the fix is confirmed. |
 | `blocked` | Waiting on something outside this repository, such as a server release. |
 | `priority: high` / `priority: low` | How soon it is likely to be looked at. |
 | `good first issue` / `help wanted` | Open for outside pull requests. |
@@ -53,7 +54,8 @@ on the wiki has more detail.
 4. Format the code: `mvn -pl bukkit,common,nms spotless:apply` (Palantir Java Format).
 5. Run `mvn verify` and make sure it passes.
 6. Add a line under `## [Unreleased]` in `CHANGELOG.md` for anything a server owner would notice.
-7. Open the pull request and fill in the template. Write `Fixes #123` to close an issue when it merges.
+7. Open the pull request and fill in the template. Link an issue with `Refs #123`, not `Fixes #123` or
+   `Closes #123`: issues are only closed once the reporter confirms the fix works.
 
 CI runs lint, the tests on three API versions, and builds the universal jar with an API scan from 1.8.8 to 26.x.
 All jobs must pass before a pull request is merged.

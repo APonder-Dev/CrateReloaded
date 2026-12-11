@@ -10,8 +10,9 @@
 
   { "name": "needs triage", "color": "fbca04", "description": "New issue, not yet reviewed" },
   { "name": "needs info", "color": "fef2c0", "description": "Waiting for the reporter; closes after 14 days without a reply" },
-  { "name": "confirmed", "color": "0e8a16", "description": "Reproduced, or accepted as a feature" },
+  { "name": "confirmed", "color": "1a7f37", "description": "Reproduced, or accepted as a feature" },
   { "name": "in progress", "color": "5319e7", "description": "Someone is working on it" },
+  { "name": "awaiting feedback", "color": "0e8a16", "description": "Fix is in; waiting for the reporter to confirm it works" },
   { "name": "blocked", "color": "b60205", "description": "Waiting on something outside this repository" },
   { "name": "stale", "color": "ededed", "description": "No reply to a request for information" },
   { "name": "duplicate", "color": "cfd3d7", "description": "This issue or pull request already exists" },
