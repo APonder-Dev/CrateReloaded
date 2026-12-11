@@ -44,6 +44,11 @@ message-cooldown: 0
 # Players who run the command always see the result.
 give-console-output: all
 
+# Looks for a newer CrateReloaded release on GitHub when the server starts and every 6 hours. A newer release is
+# logged in the console and shown to players with cr.update (ops by default) when they join. Nothing is downloaded
+# or sent about your server. false = never check.
+update-check: true
+
 # The plugin to utilize for holograms: DecentHolograms, HolographicDisplays (2.x or 3.x), FancyHolograms (servers on
 # Java 21+) or CMI. If it isn't installed, the first of these that is installed is used.
 hologram-plugin: 'DecentHolograms'

@@ -319,6 +319,11 @@ public class FilePluginSettingComponentImpl implements PluginSettingComponent {
                 s -> s.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
+    @Override
+    public boolean isUpdateCheckEnabled() {
+        return retrieveAndCacheKey(ConfigConstants.UPDATE_CHECK_KEY, true, false, Boolean::parseBoolean);
+    }
+
     public boolean isPushbackInteractionEnabled() {
         return retrieveAndCacheKey(CRATE_PUSHBACK_ENABLED_KEY, true, true, Boolean::parseBoolean);
     }

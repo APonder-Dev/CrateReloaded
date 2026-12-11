@@ -2,6 +2,15 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [Unreleased]
+
+### Added
+- Update notice: when the server starts and every 6 hours, the plugin looks for a newer release on GitHub. A newer
+  release is logged once in the console with its download link, and players with the new `cr.update` permission
+  (ops by default) are told when they join. Clicking that chat message opens the release page, and hovering over
+  it says so. Nothing is downloaded or installed. `update-check: false` in
+  `config.yml` turns it off; it is on when the setting is missing.
+
 ## [2.4.3] — 2026-12-10
 
 ### Fixed
