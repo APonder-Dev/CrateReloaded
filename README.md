@@ -155,6 +155,13 @@ Older versions are covered by `scripts/api-scan.py`, which checks every server-A
 each version's API (see [Building from Source](https://github.com/APonder-Dev/CrateReloaded/wiki/Building-from-Source)). The `mc26`, `mc121` and `mc120` profiles still build per-version jars and
 run their own test suites. CI runs the lint, the tests and the universal jar checks on every push and pull request.
 
+Each CI job keeps its own Maven cache, so a normal run downloads almost nothing; after a `pom.xml` change the next run
+downloads everything once. Maven Central is listed before the plugin repositories in `pom.xml`, and
+[`.mvn/maven.config`](.mvn/maven.config) retries a download up to 6 times when a server answers
+`429 Too Many Requests`. If a job still fails on a download (`Could not transfer artifact` or `Could not resolve`),
+re-run it: the change itself is fine. See
+[Building from Source](https://github.com/APonder-Dev/CrateReloaded/wiki/Building-from-Source#downloads-and-rate-limits).
+
 ### Code style
 
 [Spotless](https://github.com/diffplug/spotless) with Palantir Java Format:
