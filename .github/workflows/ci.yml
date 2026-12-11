@@ -26,8 +26,10 @@ jobs:
           key: maven-${{ github.job }}-${{ matrix.family }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: maven-${{ github.job }}-${{ matrix.family }}-
 
+      # The full plugin name (not the spotless: prefix) skips Maven's daily plugin-list lookups on Maven Central,
+      # which get rate limited (429) and once made this job wait 7 minutes.
       - name: Lint
-        run: mvn -B -pl bukkit,common,nms spotless:check
+        run: mvn -B -pl bukkit,common,nms com.diffplug.spotless:spotless-maven-plugin:check
 
   test:
     name: Tests (${{ matrix.family }}, Java ${{ matrix.java }})
