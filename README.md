@@ -98,10 +98,28 @@ Changed command:
 
 - **Questions:** [Discussions Q&A](https://github.com/APonder-Dev/CrateReloaded/discussions/categories/q-a)
 - **Bugs:** [bug report form](https://github.com/APonder-Dev/CrateReloaded/issues/new?template=bug_report.yml)
+- **Won't start, or clashes with a server version or plugin:** [compatibility report](https://github.com/APonder-Dev/CrateReloaded/issues/new?template=compatibility.yml)
+- **Wrong or missing message in a language:** [translation form](https://github.com/APonder-Dev/CrateReloaded/issues/new?template=translation.yml)
 - **Ideas:** [Discussions Ideas](https://github.com/APonder-Dev/CrateReloaded/discussions/categories/ideas)
+- **Security problems:** report them [privately](https://github.com/APonder-Dev/CrateReloaded/security/advisories/new), never in a public issue ([SECURITY.md](SECURITY.md))
 - **Docs:** [the wiki](https://github.com/APonder-Dev/CrateReloaded/wiki), including [FAQ and Troubleshooting](https://github.com/APonder-Dev/CrateReloaded/wiki/FAQ-and-Troubleshooting)
 
+New issues are labelled from the form and reviewed. A fixed issue gets `awaiting feedback` and stays open until the
+reporter confirms the fix works. [Contributing](https://github.com/APonder-Dev/CrateReloaded/wiki/Contributing) on the
+wiki explains each step.
+
+## Contributing
+
 Everyone is welcome to help: answering questions, improving the wiki, translating messages or sending pull requests.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the details. In short:
+
+1. Fork, branch off `main`, and keep each pull request to one fix or feature, with tests.
+2. Run `mvn -pl bukkit,common,nms spotless:apply` and `mvn verify` before pushing.
+3. Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a server owner would notice.
+4. Link issues with `Refs #123`, not `Fixes #123`, so they stay open until the fix is confirmed.
+
+Issues marked `good first issue` or `help wanted` are a good place to start. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Supporting the project
 
