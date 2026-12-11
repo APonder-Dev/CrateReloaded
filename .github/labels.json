@@ -1,0 +1,46 @@
+[
+  { "name": "bug", "color": "d73a4a", "description": "Something isn't working" },
+  { "name": "enhancement", "color": "a2eeef", "description": "New feature or request" },
+  { "name": "compatibility", "color": "1d76db", "description": "Problem with a server version, server software or another plugin" },
+  { "name": "translation", "color": "c5def5", "description": "Bundled message files" },
+  { "name": "documentation", "color": "0075ca", "description": "README, wiki or other docs" },
+  { "name": "question", "color": "d876e3", "description": "Further information is requested" },
+  { "name": "dependencies", "color": "0366d6", "description": "Dependency or GitHub Action updates" },
+  { "name": "accessibility", "color": "f143ab", "description": "Barrier affecting people with disabilities" },
+
+  { "name": "needs triage", "color": "fbca04", "description": "New issue, not yet reviewed" },
+  { "name": "needs info", "color": "fef2c0", "description": "Waiting for the reporter; closes after 14 days without a reply" },
+  { "name": "confirmed", "color": "0e8a16", "description": "Reproduced, or accepted as a feature" },
+  { "name": "in progress", "color": "5319e7", "description": "Someone is working on it" },
+  { "name": "blocked", "color": "b60205", "description": "Waiting on something outside this repository" },
+  { "name": "stale", "color": "ededed", "description": "No reply to a request for information" },
+  { "name": "duplicate", "color": "cfd3d7", "description": "This issue or pull request already exists" },
+  { "name": "invalid", "color": "e4e669", "description": "Not a problem with CrateReloaded" },
+  { "name": "wontfix", "color": "ffffff", "description": "This will not be worked on" },
+
+  { "name": "priority: high", "color": "d93f0b", "description": "Looked at first" },
+  { "name": "priority: low", "color": "c2e0c6", "description": "Looked at when there is time" },
+
+  { "name": "good first issue", "color": "7057ff", "description": "Good for newcomers" },
+  { "name": "help wanted", "color": "008672", "description": "Pull requests welcome" },
+
+  { "name": "area: opening", "color": "bfd4f2", "description": "Opening crates and animations" },
+  { "name": "area: rewards", "color": "bfd4f2", "description": "Rewards and reward commands" },
+  { "name": "area: keys", "color": "bfd4f2", "description": "Keys and giving crates" },
+  { "name": "area: claims", "color": "bfd4f2", "description": "/cr claim and claim storage" },
+  { "name": "area: menus", "color": "bfd4f2", "description": "Preview, confirmation and editor menus" },
+  { "name": "area: holograms", "color": "bfd4f2", "description": "Hologram plugin support" },
+  { "name": "area: commands", "color": "bfd4f2", "description": "Commands and permissions" },
+  { "name": "area: config", "color": "bfd4f2", "description": "config.yml, crate files and messages" },
+  { "name": "area: integrations", "color": "bfd4f2", "description": "Vault, PlaceholderAPI, Citizens and other plugins" },
+  { "name": "area: performance", "color": "bfd4f2", "description": "Lag and resource use" },
+  { "name": "area: startup", "color": "bfd4f2", "description": "Startup, reload and shutdown" },
+  { "name": "area: api", "color": "bfd4f2", "description": "Developer API" },
+  { "name": "area: build", "color": "bfd4f2", "description": "Build, CI and release tooling" },
+
+  { "name": "platform: paper", "color": "f9d0c4", "description": "Reported on Paper" },
+  { "name": "platform: purpur", "color": "f9d0c4", "description": "Reported on Purpur" },
+  { "name": "platform: pufferfish", "color": "f9d0c4", "description": "Reported on Pufferfish" },
+  { "name": "platform: folia", "color": "f9d0c4", "description": "Reported on Folia" },
+  { "name": "platform: spigot", "color": "f9d0c4", "description": "Reported on Spigot" }
+]

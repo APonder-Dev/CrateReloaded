@@ -1,0 +1,32 @@
+name: Close unanswered issues
+
+# Only issues marked "needs info" are ever closed: after 10 days without a reply they get a reminder,
+# 4 days later they are closed. Other issues and pull requests are never touched.
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  stale:
+    name: Close unanswered issues
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          only-labels: needs info
+          days-before-stale: 10
+          days-before-close: 4
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          stale-issue-message: >-
+            This issue is waiting for more information. It will be closed in 4 days if there is no reply.
+            Replying keeps it open.
+          close-issue-message: >-
+            Closed because the requested information didn't arrive. Reply with the details and it can be
+            reopened at any time.
+          close-issue-reason: not_planned

@@ -1,0 +1,50 @@
+name: Translation
+description: A wrong, missing or awkward message in one of the bundled languages.
+title: "[Translation] "
+labels: ["translation", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CrateReloaded ships its messages in `bukkit/src/main/resources/messages/core_<lang>.properties`.
+        You can also fix a message yourself with a pull request: see [CONTRIBUTING.md](https://github.com/APonder-Dev/CrateReloaded/blob/main/CONTRIBUTING.md#translations).
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English (en)
+        - German (de)
+        - Spanish (es)
+        - French (fr)
+        - Italian (it)
+        - Russian (rf)
+        - Vietnamese (vn)
+        - Chinese, simplified (zhs)
+        - A new language (say which below)
+    validations:
+      required: true
+
+  - type: input
+    id: key
+    attributes:
+      label: Message key
+      description: The key from the properties file, if you know it.
+      placeholder: "core.update_available"
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: What the message says now, or where it shows up in game.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text
+      description: Keep placeholders such as `{p}`, `{player}` and `{crate}` as they are.
+    validations:
+      required: true

@@ -1,0 +1,99 @@
+name: Triage
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  # Adds area: and platform: labels from the answers in a new issue's form. Never removes labels.
+  label-from-form:
+    name: Label from form
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || '';
+
+            // Issue forms render each answer as "### <label>\n\n<answer>".
+            function answer(heading) {
+              const parts = body.split(/^### /m);
+              const part = parts.find((p) => p.startsWith(heading + '\n') || p.startsWith(heading + '\r\n'));
+              if (!part) return [];
+              const text = part.slice(heading.length).trim();
+              if (!text || text === '_No response_') return [];
+              return text.split(',').map((s) => s.trim()).filter(Boolean);
+            }
+
+            const areas = [
+              ['Opening crates', 'area: opening'],
+              ['Rewards', 'area: rewards'],
+              ['Keys and giving crates', 'area: keys'],
+              ['Claims', 'area: claims'],
+              ['Preview and other menus', 'area: menus'],
+              ['Menus', 'area: menus'],
+              ['Holograms', 'area: holograms'],
+              ['Commands and permissions', 'area: commands'],
+              ['Config, messages or translations', 'area: config'],
+              ['Integrations', 'area: integrations'],
+              ['Performance', 'area: performance'],
+              ['Startup or reload', 'area: startup'],
+              ['Developer API', 'area: api'],
+            ];
+            const platforms = {
+              Paper: 'platform: paper',
+              Purpur: 'platform: purpur',
+              Pufferfish: 'platform: pufferfish',
+              Folia: 'platform: folia',
+              Spigot: 'platform: spigot',
+            };
+
+            const labels = new Set();
+            // "Config, messages or translations" contains commas, so match against the raw answer text.
+            const areaText = answer('Area').join(', ');
+            for (const [prefix, label] of areas) {
+              if (areaText.includes(prefix)) labels.add(label);
+            }
+            for (const software of answer('Server software')) {
+              if (platforms[software]) labels.add(platforms[software]);
+            }
+
+            if (labels.size === 0) return;
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.payload.issue.number,
+              labels: [...labels],
+            });
+            core.info(`Added ${[...labels].join(', ')}`);
+
+  # When the reporter replies to an issue marked "needs info", put it back in triage (and reopen it if it
+  # was closed for lack of a reply).
+  reporter-replied:
+    name: Reporter replied
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      github.event.comment.user.login == github.event.issue.user.login &&
+      contains(github.event.issue.labels.*.name, 'needs info')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue_number = context.payload.issue.number;
+            await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'needs info' });
+            await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs triage'] });
+            const stale = context.payload.issue.labels.some((l) => l.name === 'stale');
+            if (stale) {
+              await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'stale' });
+              // Closed for lack of information: the reply brings it back.
+              if (context.payload.issue.state === 'closed') {
+                await github.rest.issues.update({ ...context.repo, issue_number, state: 'open' });
+              }
+            }

@@ -9,3 +9,6 @@ contact_links:
   - name: Read the wiki
     url: https://github.com/APonder-Dev/CrateReloaded/wiki
     about: Installation, configuration, commands, compatibility and upgrading.
+  - name: Report a security problem
+    url: https://github.com/APonder-Dev/CrateReloaded/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue.
