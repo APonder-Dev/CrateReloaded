@@ -23,24 +23,25 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 ## Which jar do I need?
 
 From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.3.jar`. It runs on Paper, Spigot and Folia
-from Minecraft 1.8.8 to 26.3, on whatever Java your server already uses (8 or newer). Holograms work with
+from Minecraft 1.8.8 to 26.4, on whatever Java your server already uses (8 or newer). Holograms work with
 DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
 
 On Minecraft 1.8 there is no particle API, so particle effects are skipped; crate sounds and the other
-particle-free effects still play. Servers newer than 26.3 start with a warning that the version is untested.
+particle-free effects still play. Servers newer than 26.4 start with a warning that the version is untested.
 
 ### Tested status
 
 | Version | Status |
 |---|---|
+| Paper 26.4 (build 57, alpha), Spigot 26.4 | Starts, loads all 13 test crates, lists crates, reloads and stops cleanly. DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms need another hologram plugin there |
 | Paper 26.3 | 2.4.3 jar on a real server: starts, loads all 14 test crates (one with 105 rewards), lists crates, reloads and stops cleanly |
 | Folia 26.3, 1.21.11 | 2.4.2 code on a real server: starts with crates bound to blocks in different regions, runs commands, simulations and reloads, and stops cleanly |
 | Paper 26.3 | 2.4.2 code under load: 5,000 claims written in 10 seconds with no tick over 51 ms, and 20 reloads in a row with stable memory |
 | Paper 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 | 2.4.1 universal jar: starts, loads crates, binds a crate block, runs commands and reloads cleanly, with HolographicDisplays 2.x/3.x or DecentHolograms |
 | Spigot 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 | Same as above |
 | Paper 1.20.4, 1.21.11, 26.1.2 | Also passed in-game tests on the 2.4.0 per-version jars (crate openings of every type, an attempt to take items from an animation, quitting mid-animation, offline gives) |
-| Other Paper and Spigot versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 and 26.3 APIs |
-| Newer than 26.3 | Starts with a warning that the version is untested |
+| Other Paper and Spigot versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 and 26.4 APIs |
+| Newer than 26.4 | Starts with a warning that the version is untested |
 
 Each row names the build it was tested with; later releases only add fixes and features on top. Hologram plugins
 were last tested with the 2.4.1 jar, and most in-game tests date from the 2.4.0 jars. Details and known gaps: [Compatibility](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility).

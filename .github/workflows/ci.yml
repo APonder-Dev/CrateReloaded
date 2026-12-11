@@ -48,6 +48,14 @@ jobs:
       - name: Test with maven
         run: mvn -B -P${{ matrix.family }} verify ${{ matrix.args }} --file pom.xml
 
+      # No MockBukkit exists for 26.4 yet, so the tests above run on 26.3; the plugin must still compile against
+      # the 26.4 API. Move to the stable 26.4 build once Paper publishes one.
+      - name: Compile against the 26.4 API
+        if: matrix.family == 'mc26'
+        run: >-
+          mvn -B -Pmc26 -pl bukkit -am -DskipTests clean compile
+          -Dpaper.api.version=26.4.build.61-alpha -Deffectlib.paper.api.version=26.4.build.61-alpha
+
   universal:
     needs: [lint, test]
     name: Universal jar (1.8.8 - 26.x)
@@ -87,7 +95,7 @@ jobs:
 
       # Older servers can't run the unit tests (MockBukkit needs 1.21+), so check every API reference in the
       # jar against each version's API instead.
-      - name: API scan, 1.8.8 to 26.3
+      - name: API scan, 1.8.8 to 26.4
         run: |
           set -e
           JAR=$(ls bukkit/target/CrateReloaded-*.jar)
@@ -104,6 +112,8 @@ jobs:
           spigot-1.21.11 org.spigotmc:spigot-api:1.21.11-R0.2-SNAPSHOT
           paper-1.21.11 io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT
           paper-26.3 io.papermc.paper:paper-api:26.3.build.249-stable
+          spigot-26.4 org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT
+          paper-26.4 io.papermc.paper:paper-api:26.4.build.61-alpha
           VERSIONS
           exit $status
 

@@ -30,7 +30,7 @@
     <crate.jar.name>CrateReloaded-${project.version}-${crate.family}</crate.jar.name>
     <!-- Minecraft range the family claims (checked at startup by compat.BuildFamily). -->
     <crate.minecraft.min>26.1</crate.minecraft.min>
-    <crate.minecraft.max>26.3</crate.minecraft.max>
+    <crate.minecraft.max>26.4</crate.minecraft.max>
     <java.version>25</java.version>
     <!-- 26.3 build 249: newest build MockBukkit 4.124.0 loads (build 261 adds registries MockBukkit lacks).
          The main code also compiles against 26.3.build.261-stable; that check runs in CI. -->
@@ -298,7 +298,7 @@
   </build>
 
   <profiles>
-    <!-- Minecraft 26.1 - 26.3, Java 25. Default. -->
+    <!-- Minecraft 26.1 - 26.4, Java 25. Default. -->
     <profile>
       <id>mc26</id>
       <activation><activeByDefault>true</activeByDefault></activation>
@@ -339,14 +339,14 @@
          looked up at runtime (compat package, XSeries). api-version 1.13 is the oldest value modern servers accept
          without legacy mode, and 1.8 - 1.12 ignore it. FancyHolograms support is compiled separately for Java 21
          (see bukkit/pom.xml). Tested by running the mc121 and mc26 suites against these classes and by scanning the
-         jar against each API from 1.8.8 to 26.3. -->
+         jar against each API from 1.8.8 to 26.4. -->
     <profile>
       <id>universal</id>
       <properties>
         <crate.family>universal</crate.family>
         <crate.jar.name>CrateReloaded-${project.version}</crate.jar.name>
         <crate.minecraft.min>1.8.8</crate.minecraft.min>
-        <crate.minecraft.max>26.3</crate.minecraft.max>
+        <crate.minecraft.max>26.4</crate.minecraft.max>
         <java.version>8</java.version>
         <paper.api.version>1.20.1-R0.1-SNAPSHOT</paper.api.version>
         <paper.ceiling.api.version>1.20.4-R0.1-SNAPSHOT</paper.ceiling.api.version>

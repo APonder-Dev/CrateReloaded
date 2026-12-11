@@ -2,6 +2,14 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [Unreleased]
+
+### Changed
+- Minecraft 26.4 is supported on Paper and Spigot: it no longer starts with the "untested version" warning. The
+  plugin compiles against the 26.4 API with no new warnings, and CI checks every server-API call against the Paper
+  and Spigot 26.4 APIs. The unit tests still run on the 26.3 API, because MockBukkit has no 26.4 version yet.
+  DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms there need another hologram plugin.
+
 ## [2.4.3] — 2026-12-10
 
 ### Fixed
