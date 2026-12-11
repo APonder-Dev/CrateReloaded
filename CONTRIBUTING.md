@@ -81,4 +81,4 @@ Messages live in `bukkit/src/main/resources/messages/core_<lang>.properties` (UT
 ## License
 
 By sending a contribution you agree that it is published under the [GNU GPL v3](LICENSE), the license of this
-project.
+project. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
