@@ -10,6 +10,18 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   and Spigot 26.4 APIs. The unit tests still run on the 26.3 API, because MockBukkit has no 26.4 version yet.
   DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms there need another hologram plugin.
 
+### Build
+- Maven Central is now asked before the Minecraft plugin repositories, which halves a build without a Maven cache
+  (about 4 minutes down to 2 in a test).
+- `.mvn/maven.config` makes Maven retry a download up to 6 times, waiting 10 seconds and more between tries, when a
+  server answers `429 Too Many Requests` or `503`. Maven Central rate-limits busy CI machines, and the default
+  retries gave up after about 30 seconds.
+- CI: each job keeps its own Maven cache. They used to share one that the Lint job saved first with almost nothing
+  in it, so every test job downloaded all dependencies on every run and failed whenever Maven Central was busy. Jobs
+  now finish in under 2.5 minutes.
+- CI: Lint calls the formatter by its full plugin name, which skips Maven's daily plugin-list lookups on Maven
+  Central. Rate limiting on those lookups once made Lint take 7 minutes instead of under 20 seconds.
+
 ## [2.4.3] — 2026-12-10
 
 ### Fixed
