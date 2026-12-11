@@ -27,7 +27,8 @@ from Minecraft 1.8.8 to 26.3, on whatever Java your server already uses (8 or ne
 DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
 
 On Minecraft 1.8 there is no particle API, so particle effects are skipped; crate sounds and the other
-particle-free effects still play. Servers newer than 26.3 start with a warning that the version is untested.
+particle-free effects still play. Servers newer than 26.3 start with a warning that the version is untested;
+Minecraft 26.4 already works that way, and official support follows once Paper 26.4 is stable.
 
 ### Tested status
 
@@ -40,6 +41,7 @@ particle-free effects still play. Servers newer than 26.3 start with a warning t
 | Spigot 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 | Same as above |
 | Paper 1.20.4, 1.21.11, 26.1.2 | Also passed in-game tests on the 2.4.0 per-version jars (crate openings of every type, an attempt to take items from an animation, quitting mid-animation, offline gives) |
 | Other Paper and Spigot versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 and 26.3 APIs |
+| Paper 26.4 (alpha), Spigot 26.4 | Works, with the untested-version warning: the 2.4.2 jar starts on Paper 26.4 build 57 and Spigot 26.4, loads all crates, simulates and reloads. DecentHolograms 2.10.2 does not load on 26.4 yet. Official support follows once Paper 26.4 is stable ([details](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)) |
 | Newer than 26.3 | Starts with a warning that the version is untested |
 
 Each row names the build it was tested with; later releases only add fixes and features on top. Hologram plugins
