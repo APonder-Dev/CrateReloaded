@@ -11,6 +11,19 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   it says so. Nothing is downloaded or installed. `update-check: false` in
   `config.yml` turns it off; it is on when the setting is missing.
 
+### Build
+- Maven Central is now asked before the Minecraft plugin repositories, which halves a build without a Maven cache
+  (about 4 minutes down to 2 in a test).
+- `.mvn/maven.config` makes Maven retry a download up to 6 times, waiting 10 seconds and more between tries, when a
+  server answers `429 Too Many Requests` or `503`. Maven Central rate-limits busy CI machines, and the default
+  retries gave up after about 30 seconds.
+- CI: each job keeps its own Maven cache. They used to share one that the Lint job saved first with almost nothing
+  in it, so every test job downloaded all dependencies on every run and failed whenever Maven Central was busy. Jobs
+  now finish in under 2.5 minutes.
+- CI: Lint calls the formatter by its full plugin name, which skips Maven's daily plugin-list lookups on Maven
+  Central. Rate limiting on those lookups once made Lint take 7 minutes instead of under 20 seconds.
+- CI: the GitHub Actions used by the workflows are kept up to date by Dependabot.
+
 ## [2.4.3] — 2026-12-10
 
 ### Fixed
