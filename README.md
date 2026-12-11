@@ -177,7 +177,9 @@ run their own test suites. CI runs the lint, the tests and the universal jar che
 Each CI job keeps its own Maven cache, so a normal run downloads almost nothing; after a `pom.xml` change the next run
 downloads everything once. Maven Central is listed before the plugin repositories in `pom.xml`, and
 [`.mvn/maven.config`](.mvn/maven.config) retries a download up to 6 times when a server answers
-`429 Too Many Requests`. If a job still fails on a download (`Could not transfer artifact` or `Could not resolve`),
+`429 Too Many Requests`. CI runs the formatter by its full plugin name, which skips Maven's plugin-list lookups on
+Maven Central, and Dependabot keeps the GitHub Actions up to date. If a job still fails on a download
+(`Could not transfer artifact` or `Could not resolve`),
 re-run it: the change itself is fine. See
 [Building from Source](https://github.com/APonder-Dev/CrateReloaded/wiki/Building-from-Source#downloads-and-rate-limits).
 
