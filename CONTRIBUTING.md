@@ -58,7 +58,8 @@ on the wiki has more detail.
    `Closes #123`: issues are only closed once the reporter confirms the fix works.
 
 CI runs lint, the tests on three API versions, and builds the universal jar with an API scan from 1.8.8 to 26.x.
-All jobs must pass before a pull request is merged.
+All jobs must pass before a pull request is merged. A job that fails while downloading (`Could not transfer artifact`,
+`429 Too Many Requests` or `Could not resolve` for a Maven plugin) is a network hiccup, not your change: re-run it.
 
 ### Server compatibility
 
