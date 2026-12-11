@@ -14,7 +14,17 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: maven
+
+      # Each job keeps its own Maven cache: they need different server APIs, and a shared key let the Lint job
+      # (which downloads almost nothing) save it first, so the test jobs re-downloaded everything on every run.
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/com/hazebyte
+          key: maven-${{ github.job }}-${{ matrix.family }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ github.job }}-${{ matrix.family }}-
 
       - name: Lint
         run: mvn -B -pl bukkit,common,nms spotless:check
@@ -44,7 +54,15 @@ jobs:
         with:
           java-version: ${{ matrix.java }}
           distribution: 'temurin'
-          cache: maven
+      # Own Maven cache per job (see Lint).
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/com/hazebyte
+          key: maven-${{ github.job }}-${{ matrix.family }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ github.job }}-${{ matrix.family }}-
       - name: Test with maven
         run: mvn -B -P${{ matrix.family }} verify ${{ matrix.args }} --file pom.xml
 
@@ -64,7 +82,16 @@ jobs:
             21
             25
           distribution: 'temurin'
-          cache: maven
+
+      # Own Maven cache per job (see Lint).
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/com/hazebyte
+          key: maven-${{ github.job }}-${{ matrix.family }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ github.job }}-${{ matrix.family }}-
 
       # Runs the API and common unit tests; the plugin's tests need MockBukkit (1.21+), so they run below.
       - name: Build the universal jar

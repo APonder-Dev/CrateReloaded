@@ -52,6 +52,15 @@
   </properties>
 
   <repositories>
+    <!-- Maven Central first: most dependencies live there, and asking the plugin repositories below first
+         costs minutes on a build without a cache. -->
+    <repository>
+      <id>central</id>
+      <url>https://repo.maven.apache.org/maven2</url>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+    </repository>
     <repository>
       <id>citizens</id>
       <name>Citizens - https://citizensnpcs.co/</name>
