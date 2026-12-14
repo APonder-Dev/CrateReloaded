@@ -9,7 +9,8 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   release is logged once in the console with its download link, and players with the new `cr.update` permission
   (ops by default) are told when they join. Clicking that chat message opens the release page, and hovering over
   it says so. Nothing is downloaded or installed. `update-check: false` in
-  `config.yml` turns it off; it is on when the setting is missing.
+  `config.yml` turns it off; it is on when the setting is missing. Servers on a pre-release such as
+  2.4.4-alpha.1 are told when the matching release (2.4.4) is out; development builds (`-SNAPSHOT`) are not.
 
 ### Build
 - Maven Central is now asked before the Minecraft plugin repositories, which halves a build without a Maven cache
