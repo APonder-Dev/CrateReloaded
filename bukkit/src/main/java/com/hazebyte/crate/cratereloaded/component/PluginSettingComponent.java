@@ -87,6 +87,9 @@ public interface PluginSettingComponent {
     /** {@code give-console-output}: what {@code /crate give} tells the console: all, failures or none (#464). */
     String getGiveConsoleOutput();
 
+    /** {@code update-check}: look for a newer release on GitHub at startup and every 6 hours. On if missing. */
+    boolean isUpdateCheckEnabled();
+
     boolean isPushbackInteractionEnabled();
 
     double getPushbackXModifier();

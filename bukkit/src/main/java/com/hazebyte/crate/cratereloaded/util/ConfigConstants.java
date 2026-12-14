@@ -57,6 +57,7 @@ public class ConfigConstants {
     public static final String CRATE_LAG_COMPENSATION_KEY = "crate.lag-compensation";
     public static final String CRATE_HOLOGRAM_ANIMATION_SPEED_KEY = "crate.hologram.animation-speed";
     public static final String GIVE_CONSOLE_OUTPUT_KEY = "give-console-output";
+    public static final String UPDATE_CHECK_KEY = "update-check";
     public static final String CRATE_SHULKER_CONTROL_KEY = "crate.shulker";
     public static final String CRATE_PUSHBACK_ENABLED_KEY = "crate.pushback.enabled";
     public static final String CRATE_PUSHBACK_X_MODIFIER_KEY = "crate.pushback.x";

@@ -1,0 +1,103 @@
+name: Compatibility report
+description: CrateReloaded fails to start, or clashes with a server version or another plugin.
+title: "[Compatibility] "
+labels: ["compatibility", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when CrateReloaded does not start, or misbehaves only on a certain server version, server software or together with another plugin.
+        The [Compatibility](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility) wiki page lists what has been tested so far. Other bugs go in a [bug report](https://github.com/APonder-Dev/CrateReloaded/issues/new?template=bug_report.yml).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you report
+      options:
+        - label: I searched [existing issues](https://github.com/APonder-Dev/CrateReloaded/issues?q=is%3Aissue) and this is not a duplicate.
+          required: true
+        - label: I am running the [latest release](https://github.com/APonder-Dev/CrateReloaded/releases/latest).
+          required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - CrateReloaded does not start or disables itself
+        - A feature does not work on this server version or software
+        - Clash with another plugin
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: CrateReloaded version
+      description: The jar file name, or the output of `/cr version`.
+      placeholder: "CrateReloaded-2.4.3.jar"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: server-software
+    attributes:
+      label: Server software
+      options:
+        - Paper
+        - Purpur
+        - Pufferfish
+        - Folia
+        - Spigot
+        - Other (say which below)
+    validations:
+      required: true
+
+  - type: input
+    id: server-version
+    attributes:
+      label: Server version
+      description: The output of `/version`.
+      placeholder: "Paper 26.3-249"
+    validations:
+      required: true
+
+  - type: input
+    id: java-version
+    attributes:
+      label: Java version
+      description: Shown near the top of the server log at startup.
+      placeholder: "25"
+
+  - type: input
+    id: other-plugin
+    attributes:
+      label: Plugin it clashes with
+      description: Name and version, if the problem only happens together with another plugin.
+      placeholder: "DecentHolograms 2.10.2"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens?
+      description: What you see, and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Startup log
+      description: |
+        The server log from startup until CrateReloaded has loaded (or failed). Include any stack trace in full.
+        For a long log, upload it to [mclo.gs](https://mclo.gs) and paste the link.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Other plugins
+      description: The output of `/plugins`.

@@ -11,6 +11,9 @@ permissions:
   cr.toggle:
     description: Turn crate broadcasts off and on with /crate toggle
     default: true
+  cr.update:
+    description: Be told when a newer CrateReloaded release is out, on joining
+    default: op
   cr.edit:
     description: Edit crate rewards in game with /crate edit
     default: op

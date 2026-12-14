@@ -4,6 +4,13 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
 
 ## [Unreleased]
 
+### Added
+- Update notice: when the server starts and every 6 hours, the plugin looks for a newer release on GitHub. A newer
+  release is logged once in the console with its download link, and players with the new `cr.update` permission
+  (ops by default) are told when they join. Clicking that chat message opens the release page, and hovering over
+  it says so. Nothing is downloaded or installed. `update-check: false` in
+  `config.yml` turns it off; it is on when the setting is missing.
+
 ### Changed
 - Minecraft 26.4 is supported on Paper and Spigot: it no longer starts with the "untested version" warning. The
   plugin compiles against the 26.4 API with no new warnings, and CI checks every server-API call against the Paper
@@ -21,6 +28,7 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   now finish in under 2.5 minutes.
 - CI: Lint calls the formatter by its full plugin name, which skips Maven's daily plugin-list lookups on Maven
   Central. Rate limiting on those lookups once made Lint take 7 minutes instead of under 20 seconds.
+- CI: the GitHub Actions used by the workflows are kept up to date by Dependabot.
 
 ## [2.4.3] — 2026-12-10
 

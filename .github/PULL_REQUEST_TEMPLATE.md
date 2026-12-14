@@ -5,7 +5,8 @@
 ## Motivation
 
 <!-- Why is this change needed? What problem does it solve? -->
-<!-- If this fixes an issue, reference it here: Fixes #123 -->
+<!-- If this fixes an issue, reference it here: Refs #123 -->
+<!-- Don't use Fixes/Closes #123: issues stay open until the reporter confirms the fix. -->
 
 ## Type of Change
 
@@ -100,7 +101,7 @@
 
 <!-- Link related issues here -->
 
-- Closes #
+- Fixes (stays open until confirmed): Refs #
 - Related to #
 
 ---

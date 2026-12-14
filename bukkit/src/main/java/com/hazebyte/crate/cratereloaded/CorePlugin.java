@@ -493,6 +493,11 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
             // TPS for crate.lag-compensation (#546)
             com.hazebyte.crate.cratereloaded.crate.animation.AnimationTiming.start(this);
 
+            // Newer release on GitHub: console line and a notice for cr.update on join (update-check)
+            if (getSettings().isUpdateCheckEnabled() && !getServerVersion().isMockServer()) {
+                new com.hazebyte.crate.cratereloaded.update.UpdateChecker(this).start();
+            }
+
             // Mark plugin as ready
             ready();
         } catch (Exception ex) {
