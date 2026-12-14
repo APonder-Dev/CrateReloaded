@@ -79,6 +79,13 @@ class UpdateCheckerTest extends BukkitTest {
         // A development build of the next version is not told about the release it comes before or after.
         Assertions.assertFalse(UpdateChecker.isNewer("2.4.4", "2.4.4-SNAPSHOT"));
         Assertions.assertFalse(UpdateChecker.isNewer("2.4.3", "2.4.4-SNAPSHOT"));
+        // An alpha, beta or release candidate is told when its release, or anything later, is out.
+        Assertions.assertTrue(UpdateChecker.isNewer("2.4.4", "2.4.4-alpha.1"));
+        Assertions.assertTrue(UpdateChecker.isNewer("v2.4.4", "2.4.4-rc.2"));
+        Assertions.assertTrue(UpdateChecker.isNewer("2.4.5", "2.4.4-beta"));
+        Assertions.assertFalse(UpdateChecker.isNewer("2.4.3", "2.4.4-alpha.1"));
+        Assertions.assertFalse(UpdateChecker.isNewer("2.4.4-alpha.2", "2.4.4-alpha.1"));
+        Assertions.assertFalse(UpdateChecker.isNewer("2.4.4-alpha.1", "2.4.4-alpha.1"));
         Assertions.assertFalse(UpdateChecker.isNewer("garbage", "2.4.3"));
         Assertions.assertFalse(UpdateChecker.isNewer("2.4.4", "unknown"));
     }

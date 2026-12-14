@@ -200,10 +200,16 @@ public final class UpdateChecker implements Listener {
         return new Release(version, url.find() ? url.group(1) : RELEASES_PAGE);
     }
 
-    /** Whether {@code latest} is a higher version than {@code current}, comparing the numbers (2.4.10 > 2.4.9). */
+    /**
+     * Whether {@code latest} is a higher version than {@code current}, comparing the numbers (2.4.10 > 2.4.9). A
+     * pre-release such as 2.4.4-alpha.1 is older than the 2.4.4 release; a development build (2.4.4-SNAPSHOT) is not
+     * told about the release with its own numbers.
+     */
     static boolean isNewer(String latest, String current) {
-        int[] a = parse(stripPrefix(latest));
-        int[] b = parse(stripPrefix(current));
+        String latestVersion = stripPrefix(latest);
+        String currentVersion = stripPrefix(current);
+        int[] a = parse(latestVersion);
+        int[] b = parse(currentVersion);
         if (a == null || b == null) {
             return false;
         }
@@ -214,7 +220,23 @@ public final class UpdateChecker implements Listener {
                 return x > y;
             }
         }
-        return false;
+        return isPreRelease(currentVersion) && suffix(latestVersion).isEmpty();
+    }
+
+    /** Whether the version has a pre-release label such as -alpha.1, -beta or -rc.2 (but not -SNAPSHOT). */
+    private static boolean isPreRelease(String version) {
+        String suffix = suffix(version);
+        return !suffix.isEmpty() && !suffix.toUpperCase(java.util.Locale.ROOT).contains("SNAPSHOT");
+    }
+
+    /** What follows the numbers: "alpha.1" for 2.4.4-alpha.1, "" for 2.4.4 or 2.4.4+build.5. */
+    private static String suffix(String version) {
+        int dash = version.indexOf('-');
+        if (dash < 0) {
+            return "";
+        }
+        int plus = version.indexOf('+', dash);
+        return version.substring(dash + 1, plus < 0 ? version.length() : plus);
     }
 
     private static String stripPrefix(String version) {
