@@ -82,23 +82,29 @@ class BuiltInHologramTest extends BukkitTest {
     }
 
     @Test
-    void lineChanges_updateTheSameEntity() {
+    void lineChanges_updateTheEntity() {
         BuiltInHologram hologram = create("a", "b");
         TextDisplay display = displays().get(0);
 
+        // Same number of lines: the same entity gets the new text.
         hologram.setTextLine(1, "&cB");
         Assertions.assertEquals("a\n§cB", display.getText());
+        Assertions.assertSame(display, displays().get(0));
 
+        // More lines: the entity is replaced lower down (no teleport, which Folia refuses).
         hologram.insertTextLine(0, "top");
         hologram.addItemLine(new ItemStack(Material.DIAMOND_SWORD));
-        Assertions.assertEquals("top\na\n§cB\ndiamond sword", display.getText());
+        Assertions.assertEquals(1, displays().size());
+        TextDisplay moved = displays().get(0);
+        Assertions.assertEquals("top\na\n§cB\ndiamond sword", moved.getText());
         Assertions.assertEquals(
-                70 - 4 * BuiltInHologram.LINE_HEIGHT, display.getLocation().getY(), 1.0E-9);
+                70 - 4 * BuiltInHologram.LINE_HEIGHT, moved.getLocation().getY(), 1.0E-9);
 
         hologram.removeLine(0);
         hologram.clearLines();
-        Assertions.assertEquals("", display.getText());
         Assertions.assertEquals(1, displays().size());
+        Assertions.assertEquals("", displays().get(0).getText());
+        Assertions.assertEquals(70, displays().get(0).getLocation().getY(), 1.0E-9);
     }
 
     @Test
@@ -154,5 +160,36 @@ class BuiltInHologramTest extends BukkitTest {
         Assertions.assertEquals(
                 0,
                 provider.getHolograms(new Location(world, 9.5, 70, 5.5)).get().size());
+    }
+
+    @Test
+    void animatedLines_changeColour() {
+        String raw = "<rainbow>Showcase Crate</rainbow>";
+        BuiltInHologram hologram = create(com.hazebyte.crate.cratereloaded.compat.MiniMessageText.apply(raw));
+        TextDisplay display = displays().get(0);
+        String first = display.getText();
+
+        com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.track(
+                hologram, null, java.util.Collections.singletonList(raw));
+        com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.start(plugin, 1);
+        try {
+            server.getScheduler().performTicks(5);
+        } finally {
+            com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.stop();
+        }
+        Assertions.assertNotEquals(first, display.getText());
+    }
+
+    @Test
+    void readingHologramText_keepsTheLinesAsWritten() {
+        com.hazebyte.crate.cratereloaded.model.CrateImpl crate = new com.hazebyte.crate.cratereloaded.model.CrateImpl(
+                "Showcase", com.hazebyte.crate.api.crate.CrateType.KEY);
+        crate.setHolographicText(
+                new java.util.ArrayList<>(java.util.Arrays.asList("<rainbow>Showcase</rainbow>", "&aKey")));
+
+        crate.getHolographicText();
+
+        Assertions.assertEquals(
+                java.util.Arrays.asList("<rainbow>Showcase</rainbow>", "&aKey"), crate.getRawHolographicText());
     }
 }

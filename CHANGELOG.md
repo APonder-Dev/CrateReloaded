@@ -17,6 +17,11 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   `config.yml` turns it off; it is on when the setting is missing. Servers on a pre-release such as
   2.4.4-alpha.1 are told when the matching release (2.4.4) is out; development builds (`-SNAPSHOT`) are not.
 
+### Fixed
+- `<rainbow>` and `<gradient>` hologram lines stayed still: reading a crate's hologram text replaced the lines as
+  written with their formatted colours, so the colour animation found nothing left to move. This affected every
+  hologram plugin. The lines as written are now kept.
+
 ### Build
 - Maven Central is now asked before the Minecraft plugin repositories, which halves a build without a Maven cache
   (about 4 minutes down to 2 in a test).

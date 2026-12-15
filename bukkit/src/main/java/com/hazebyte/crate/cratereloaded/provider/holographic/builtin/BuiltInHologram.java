@@ -34,13 +34,19 @@ public class BuiltInHologram implements HologramWrapper {
     private static final Color TRANSPARENT = Color.fromARGB(0, 0, 0, 0);
 
     private final Plugin plugin;
-    private final List<String> lines = new ArrayList<>();
+    /** Changed on the server or global thread, read from region threads on Folia. */
+    private final List<String> lines = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private final long created = System.currentTimeMillis();
 
     /** Where the top line is, as for the other hologram plugins. */
-    private Location top;
+    private volatile Location top;
 
     private volatile TextDisplay entity;
+
+    /** Where the entity was spawned; its tasks run in that region. */
+    private volatile Location spawnedAt;
+
     private volatile boolean deleted;
 
     BuiltInHologram(Plugin plugin, Location top) {
@@ -74,13 +80,22 @@ public class BuiltInHologram implements HologramWrapper {
 
     /** Spawns the entity if its chunk is loaded and it isn't there yet. Runs at the hologram's location. */
     void spawnIfLoaded() {
-        Location at = entityLocation();
-        World world = at.getWorld();
-        if (deleted || world == null) {
+        Location planned = entityLocation();
+        if (deleted || planned.getWorld() == null) {
             return;
         }
-        runAt(at, () -> {
-            if (!needsSpawn() || !world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+        runAt(planned, () -> {
+            // Lines may have been added since this was scheduled: spawn where the hologram is now.
+            Location at = entityLocation();
+            World world = at.getWorld();
+            if (!needsSpawn() || world == null) {
+                return;
+            }
+            if (!Scheduler.ownsLocation(at)) {
+                spawnIfLoaded(); // moved to another region (Folia)
+                return;
+            }
+            if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
                 return;
             }
             TextDisplay display = world.spawn(at, TextDisplay.class);
@@ -93,25 +108,32 @@ public class BuiltInHologram implements HologramWrapper {
             if (deleted) {
                 display.remove();
             } else {
+                spawnedAt = at;
                 entity = display;
             }
         });
     }
 
-    /** Writes the current text and position to the entity, if it is there. */
+    /**
+     * Writes the current text to the entity, if it is there. When the hologram moved (lines added or removed, or a
+     * teleport) the entity is replaced instead of teleported: Folia doesn't allow teleporting from region tasks.
+     */
     private void update() {
         TextDisplay display = entity;
-        if (display == null) {
+        Location at = spawnedAt;
+        if (display == null || at == null) {
             return;
         }
-        String text = text();
-        Location at = entityLocation();
         runAt(at, () -> {
-            if (display.isValid()) {
-                display.setText(text);
-                if (!samePosition(display.getLocation(), at)) {
-                    display.teleport(at);
-                }
+            if (!display.isValid() || entity != display) {
+                return;
+            }
+            if (samePosition(at, entityLocation())) {
+                display.setText(text());
+            } else {
+                entity = null;
+                display.remove();
+                spawnIfLoaded();
             }
         });
     }
@@ -162,9 +184,10 @@ public class BuiltInHologram implements HologramWrapper {
         }
         deleted = true;
         TextDisplay display = entity;
+        Location at = spawnedAt;
         entity = null;
-        if (display != null) {
-            runAt(display.getLocation(), display::remove);
+        if (display != null && at != null) {
+            runAt(at, display::remove);
         }
     }
 
