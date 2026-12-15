@@ -754,6 +754,22 @@ public class CorePlugin extends JavaPlugin implements CratePlugin {
                     // not supported by this build (FancyHolograms needs the Java 21+ builds)
                 }
             }
+            // No hologram plugin to use: CrateReloaded's own holograms, where the server has text displays.
+            if (provider instanceof com.hazebyte.crate.cratereloaded.provider.holographic.none.NoHologramProvider
+                    && HologramProviderSelector.isBuiltInSupported()
+                    && !HologramProviderSelector.BUILT_IN.equalsIgnoreCase(preference)) {
+                try {
+                    provider = selector.getProvider(HologramProviderSelector.BUILT_IN);
+                    getLogger()
+                            .warning(String.format(
+                                    "hologram-plugin '%s' is not available; using built-in holograms. Set"
+                                            + " hologram-plugin in config.yml to choose, or 'none' to turn holograms"
+                                            + " off.",
+                                    preference));
+                } catch (DependencyNotEnabledException | InvalidInputException ignored) {
+                    // not in this build
+                }
+            }
         }
         hologramProvider = provider;
     }

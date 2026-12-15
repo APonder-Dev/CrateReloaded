@@ -50,7 +50,9 @@ give-console-output: all
 update-check: true
 
 # The plugin to utilize for holograms: DecentHolograms, HolographicDisplays (2.x or 3.x), FancyHolograms (servers on
-# Java 21+) or CMI. If it isn't installed, the first of these that is installed is used.
+# Java 21+) or CMI. If it isn't installed, the first of these that is installed is used. With none of them installed,
+# Minecraft 1.19.4 and newer use built-in holograms (text displays, no plugin needed); 'BuiltIn' always uses those.
+# 'none' turns holograms off.
 hologram-plugin: 'DecentHolograms'
 
 # Creative Control

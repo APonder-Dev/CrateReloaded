@@ -24,7 +24,8 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.3.jar`. It runs on Paper, Spigot and Folia
 from Minecraft 1.8.8 to 26.3, on whatever Java your server already uses (8 or newer). Holograms work with
-DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
+DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI. From the next release, servers on
+Minecraft 1.19.4 and newer also get built-in holograms when none of those is installed.
 
 On Minecraft 1.8 there is no particle API, so particle effects are skipped; crate sounds and the other
 particle-free effects still play. Servers newer than 26.3 start with a warning that the version is untested;
@@ -41,7 +42,7 @@ Minecraft 26.4 already works that way, and the pre-release [2.4.4-alpha.1](https
 | Spigot 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 | Same as above |
 | Paper 1.20.4, 1.21.11, 26.1.2 | Also passed in-game tests on the 2.4.0 per-version jars (crate openings of every type, an attempt to take items from an animation, quitting mid-animation, offline gives) |
 | Other Paper and Spigot versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 and 26.3 APIs |
-| Paper 26.4 (alpha), Spigot 26.4 | Works, with the untested-version warning: the 2.4.2 jar starts on Paper 26.4 build 57 and Spigot 26.4, loads all crates, simulates and reloads. DecentHolograms 2.10.2 does not load on 26.4 yet. The pre-release [2.4.4-alpha.1](https://github.com/APonder-Dev/CrateReloaded/releases/tag/v2.4.4-alpha.1) adds 26.4 support without the warning (tested on Paper 26.4 build 67 and Spigot 26.4 build 4677); official support follows once Paper 26.4 is stable ([details](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)) |
+| Paper 26.4 (alpha), Spigot 26.4 | Works, with the untested-version warning: the 2.4.2 jar starts on Paper 26.4 build 57 and Spigot 26.4, loads all crates, simulates and reloads. DecentHolograms 2.10.2 does not load on 26.4 yet; from the next release, built-in holograms are used there instead (tested on Paper 26.4 build 67). The pre-release [2.4.4-alpha.1](https://github.com/APonder-Dev/CrateReloaded/releases/tag/v2.4.4-alpha.1) adds 26.4 support without the warning (tested on Paper 26.4 build 67 and Spigot 26.4 build 4677); official support follows once Paper 26.4 is stable ([details](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)) |
 | Newer than 26.3 | Starts with a warning that the version is untested |
 
 Each row names the build it was tested with; later releases only add fixes and features on top. Hologram plugins

@@ -15,6 +15,12 @@ public class HologramProviderSelector extends ProviderSelector<HologramProvider>
     public static final String FANCY_HOLOGRAMS = "FancyHolograms";
     public static final String HOLOGRAPHIC_DISPLAYS = "HolographicDisplays";
 
+    /** CrateReloaded's own holograms (text displays, Minecraft 1.19.4+): no hologram plugin needed. */
+    public static final String BUILT_IN = "BuiltIn";
+
+    private static final String BUILT_IN_PROVIDER_CLASS =
+            "com.hazebyte.crate.cratereloaded.provider.holographic.builtin.BuiltInHologramProvider";
+
     /** Only compiled into the Java 21+ builds; see FancyHologramProvider. */
     private static final String FANCY_PROVIDER_CLASS =
             "com.hazebyte.crate.cratereloaded.provider.holographic.fancy.FancyHologramProvider";
@@ -42,7 +48,19 @@ public class HologramProviderSelector extends ProviderSelector<HologramProvider>
             // bytecode, which a server on an older Java can't load (UnsupportedClassVersionError). FancyHolograms
             // itself needs Java 21 or newer anyway.
         }
+        if (isBuiltInSupported()) {
+            try {
+                addProvider(BUILT_IN, Class.forName(BUILT_IN_PROVIDER_CLASS).asSubclass(HologramProvider.class), false);
+            } catch (ClassNotFoundException | LinkageError ignored) {
+                // not in this build
+            }
+        }
         addProvider(NONE, NoHologramProvider.class, false);
+    }
+
+    /** Whether built-in holograms work here: the server has text display entities (Minecraft 1.19.4 and newer). */
+    public static boolean isBuiltInSupported() {
+        return classExists("org.bukkit.entity.TextDisplay");
     }
 
     /**

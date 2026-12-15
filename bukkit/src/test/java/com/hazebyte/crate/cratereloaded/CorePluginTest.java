@@ -1,7 +1,6 @@
 package com.hazebyte.crate.cratereloaded;
 
 import com.hazebyte.crate.cratereloaded.provider.economy.none.NoEconomyProvider;
-import com.hazebyte.crate.cratereloaded.provider.holographic.none.NoHologramProvider;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,7 +50,11 @@ public class CorePluginTest {
 
     @Test
     public void verifyHolographicRegistration() {
+        // No hologram plugin is installed and the server has text displays: built-in holograms are used.
         Assertions.assertNotNull(plugin.getHolographicProvider());
-        Assertions.assertTrue(plugin.getHolographicProvider() instanceof NoHologramProvider);
+        Assertions.assertTrue(
+                plugin.getHolographicProvider()
+                        instanceof
+                        com.hazebyte.crate.cratereloaded.provider.holographic.builtin.BuiltInHologramProvider);
     }
 }

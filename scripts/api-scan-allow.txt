@@ -17,3 +17,8 @@ org/bukkit/Sound ENTITY_GENERIC_EXPLODELorg/bukkit/Sound;  # BigBangEffect, a pa
 
 # CrateReloaded: PotionUtil only calls this when PotionCompat.isLegacy() is false (1.9+).
 org/bukkit/potion/PotionBrewer getEffects(Lorg/bukkit/potion/PotionType;ZZ)Ljava/util/Collection;
+
+# Built-in holograms: BuiltInHologram is only loaded after HologramProviderSelector found text displays (1.19.4+).
+org/bukkit/entity/TextDisplay
+org/bukkit/entity/Display$Billboard
+org/bukkit/Color fromARGB(IIII)Lorg/bukkit/Color;

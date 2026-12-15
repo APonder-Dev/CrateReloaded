@@ -5,6 +5,11 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
 ## [Unreleased]
 
 ### Added
+- Built-in holograms: crate holograms without a hologram plugin, as text display entities, on Minecraft 1.19.4 and
+  newer. They are used when `hologram-plugin` is `BuiltIn`, or when the configured hologram plugin isn't available
+  and no other supported one is installed (for example on 26.4, where DecentHolograms doesn't start yet). The
+  entities are never saved with the world, so nothing is left behind after a restart or crash, and they come back
+  when their chunk loads again. On older servers nothing changes. `hologram-plugin: none` still turns holograms off.
 - Update notice: when the server starts and every 6 hours, the plugin looks for a newer release on GitHub. A newer
   release is logged once in the console with its download link, and players with the new `cr.update` permission
   (ops by default) are told when they join. Clicking that chat message opens the release page, and hovering over
