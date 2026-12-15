@@ -11,6 +11,11 @@ All notable changes to CrateReloaded are documented here. Versions continue the 
   entities are never saved with the world, so nothing is left behind after a restart or crash, and they come back
   when their chunk loads again. On older servers nothing changes. `hologram-plugin: none` still turns holograms off.
 
+### Fixed
+- `<rainbow>` and `<gradient>` hologram lines stayed still: reading a crate's hologram text replaced the lines as
+  written with their formatted colours, so the colour animation found nothing left to move. This affected every
+  hologram plugin. The lines as written are now kept.
+
 ## [2.4.4-alpha.1] — 2026-12-14
 
 A pre-release for testing Minecraft 26.4, which Paper and Spigot still publish as alpha builds. Tested on Paper

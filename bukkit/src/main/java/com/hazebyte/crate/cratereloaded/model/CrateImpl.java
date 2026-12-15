@@ -549,7 +549,9 @@ public class CrateImpl implements Crate {
 
     @Override
     public List<String> getHolographicText() {
-        return CustomFormat.format(this.holographicText, this);
+        // Format a copy: CustomFormat.format(List) changes the list it is given, which would replace the lines as
+        // written (and their <rainbow>/<gradient> tags) and stop hologram colours from moving.
+        return holographicText == null ? null : CustomFormat.format(new ArrayList<>(holographicText), this);
     }
 
     /** The hologram lines as written in crate.yml, before placeholders and colours (for animated colours). */
