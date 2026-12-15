@@ -24,7 +24,8 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.4-alpha.1.jar`. It runs on Paper, Spigot and Folia
 from Minecraft 1.8.8 to 26.4, on whatever Java your server already uses (8 or newer). Holograms work with
-DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI.
+DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI. From the next release, servers on
+Minecraft 1.19.4 and newer also get built-in holograms when none of those is installed.
 
 On Minecraft 1.8 there is no particle API, so particle effects are skipped; crate sounds and the other
 particle-free effects still play. Servers newer than 26.4 start with a warning that the version is untested.
@@ -33,7 +34,7 @@ particle-free effects still play. Servers newer than 26.4 start with a warning t
 
 | Version | Status |
 |---|---|
-| Paper 26.4 (build 67, alpha), Spigot 26.4 (build 4677) | 2.4.4-alpha.1 jar on a real server: starts without the untested-version warning, loads all 14 test crates (one with 105 rewards), simulates openings, lists crates, reloads and stops cleanly. DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms need another hologram plugin there |
+| Paper 26.4 (build 67, alpha), Spigot 26.4 (build 4677) | 2.4.4-alpha.1 jar on a real server: starts without the untested-version warning, loads all 14 test crates (one with 105 rewards), simulates openings, lists crates, reloads and stops cleanly. DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms need another hologram plugin there; from the next release, built-in holograms are used instead (tested on Paper 26.4 build 67) |
 | Paper 26.3 | 2.4.3 jar on a real server: starts, loads all 14 test crates (one with 105 rewards), lists crates, reloads and stops cleanly |
 | Folia 26.3, 1.21.11 | 2.4.2 code on a real server: starts with crates bound to blocks in different regions, runs commands, simulations and reloads, and stops cleanly |
 | Paper 26.3 | 2.4.2 code under load: 5,000 claims written in 10 seconds with no tick over 51 ms, and 20 reloads in a row with stable memory |
