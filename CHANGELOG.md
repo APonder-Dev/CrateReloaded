@@ -2,7 +2,11 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
-## [Unreleased]
+## [2.4.4-alpha.2] — 2026-12-15
+
+A second pre-release for Minecraft 26.4, with built-in holograms and the hologram colour fix. Built-in holograms
+were tested on Paper 26.4 build 67, Spigot 26.4 build 4677 and Folia 26.3 build 31. Use 2.4.3 on production servers
+that are not on 26.4.
 
 ### Added
 - Built-in holograms: crate holograms without a hologram plugin, as text display entities, on Minecraft 1.19.4 and
