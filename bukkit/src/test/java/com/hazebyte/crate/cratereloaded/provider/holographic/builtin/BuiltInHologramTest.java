@@ -167,17 +167,22 @@ class BuiltInHologramTest extends BukkitTest {
         String raw = "<rainbow>Showcase Crate</rainbow>";
         BuiltInHologram hologram = create(com.hazebyte.crate.cratereloaded.compat.MiniMessageText.apply(raw));
         TextDisplay display = displays().get(0);
-        String first = display.getText();
+        // Every tick is compared: a rainbow repeats every 10 steps and the step counter is shared with other tests, so
+        // the last tick alone can show the starting colours again.
+        java.util.Set<String> seen = new java.util.HashSet<>();
 
         com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.track(
                 hologram, null, java.util.Collections.singletonList(raw));
         com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.start(plugin, 1);
         try {
-            server.getScheduler().performTicks(5);
+            for (int i = 0; i < 5; i++) {
+                server.getScheduler().performOneTick();
+                seen.add(display.getText());
+            }
         } finally {
             com.hazebyte.crate.cratereloaded.provider.holographic.HologramColorAnimator.stop();
         }
-        Assertions.assertNotEquals(first, display.getText());
+        Assertions.assertTrue(seen.size() > 1, "the colours never changed: " + seen);
     }
 
     @Test
