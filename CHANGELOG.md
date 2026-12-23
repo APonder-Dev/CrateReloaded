@@ -2,6 +2,17 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [2.4.4-alpha.4] — 2026-12-23
+
+A fourth pre-release for Minecraft 26.4, with a fix for Folia. Tested on Folia 26.3 build 31, Paper 26.4.1 build 84 and
+Spigot 26.4.1 build 4680. Use 2.4.3 on production servers that are not on 26.4.
+
+### Fixed
+- Folia: stopping the server with built-in holograms loaded logged "Error occurred while disabling CrateReloaded" and
+  skipped the rest of the plugin's shutdown. Folia has already closed its regions at that point, so the holograms are
+  now left to go with the server; they are never saved. Crate claims were already saved before the error. This
+  affected 2.4.4-alpha.2 and 2.4.4-alpha.3.
+
 ## [2.4.4-alpha.3] — 2026-12-23
 
 A third pre-release for Minecraft 26.4, now covering 26.4.1. Tested on Paper 26.4.1 build 84 and Spigot 26.4.1 build

@@ -152,6 +152,22 @@ class BuiltInHologramTest extends BukkitTest {
     }
 
     @Test
+    void removeAll_whileThePluginIsDisabled_stillRemovesTheEntities() {
+        // Its own plugin: the other tests share CrateReloaded's.
+        org.bukkit.plugin.java.JavaPlugin owner =
+                org.mockbukkit.mockbukkit.MockBukkit.createMockPlugin("HologramOwner");
+        BuiltInHologramProvider owned = new BuiltInHologramProvider(owner);
+        owned.createHologram(new Location(world, 5.5, 70, 5.5));
+        Assertions.assertEquals(1, displays().size());
+
+        server.getPluginManager().disablePlugin(owner);
+        Assertions.assertFalse(owner.isEnabled());
+        owned.removeAll();
+
+        Assertions.assertTrue(displays().isEmpty(), "outside Folia nothing may stay behind after a plugin disable");
+    }
+
+    @Test
     void hologramsNearALocation_areFound() {
         create("here");
         Assertions.assertEquals(

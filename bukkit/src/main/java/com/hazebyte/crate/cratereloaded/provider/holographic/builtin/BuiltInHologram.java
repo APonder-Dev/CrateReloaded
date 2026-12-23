@@ -144,6 +144,11 @@ public class BuiltInHologram implements HologramWrapper {
 
     /** Runs now when this thread owns the location (always outside Folia), otherwise on the owning region. */
     private void runAt(Location location, Runnable task) {
+        if (Scheduler.isFolia() && !plugin.isEnabled()) {
+            // Folia disables plugins on its shutdown thread, after the regions are gone, and touching an entity there
+            // throws. The entities are never saved, so they go with the server.
+            return;
+        }
         if (Scheduler.ownsLocation(location)) {
             task.run();
         } else if (plugin.isEnabled()) {

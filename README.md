@@ -4,7 +4,7 @@
 > [Fruit-Servers/CratePlugin](https://github.com/Fruit-Servers/CratePlugin) fork. Issue history:
 > [Hazebyte/CrateReloaded](https://github.com/Hazebyte/CrateReloaded/issues).
 
-[![Version](https://img.shields.io/badge/version-2.4.4--alpha.3-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.4--alpha.4-orange.svg)](CHANGELOG.md)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8%20%E2%80%93%2026.x-orange.svg)](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)
 [![Java](https://img.shields.io/badge/Java-8%2B-blue.svg)](#which-jar-do-i-need)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -22,7 +22,7 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 ## Which jar do I need?
 
-From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.4-alpha.3.jar`. It runs on Paper, Spigot and Folia
+From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.4-alpha.4.jar`. It runs on Paper, Spigot and Folia
 from Minecraft 1.8.8 to 26.4.1, on whatever Java your server already uses (8 or newer). Holograms work with
 DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI. From 2.4.4-alpha.2, servers on
 Minecraft 1.19.4 and newer also get built-in holograms when none of those is installed.
@@ -34,9 +34,10 @@ particle-free effects still play. Servers newer than 26.4.1 start with a warning
 
 | Version | Status |
 |---|---|
-| Paper 26.4.1 (build 84, alpha), Spigot 26.4.1 (build 4680) | 2.4.4-alpha.3 jar on a real server: starts without the untested-version warning, loads all 12 test crates (one with 105 rewards), shows built-in holograms, simulates openings, reloads, restarts and stops cleanly |
+| Paper 26.4.1 (build 84, alpha), Spigot 26.4.1 (build 4680) | 2.4.4-alpha.4 jar on a real server: starts without the untested-version warning, loads all 12 test crates (one with 105 rewards), shows built-in holograms, simulates openings, reloads, restarts and stops cleanly |
 | Paper 26.4 (build 67, alpha), Spigot 26.4 (build 4677) | 2.4.4-alpha.1 jar on a real server: starts without the untested-version warning, loads all 14 test crates (one with 105 rewards), simulates openings, lists crates, reloads and stops cleanly. DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms need another hologram plugin there; from 2.4.4-alpha.2, built-in holograms are used instead (tested on Paper 26.4 build 67 and Spigot 26.4 build 4677) |
 | Paper 26.3 | 2.4.3 jar on a real server: starts, loads all 14 test crates (one with 105 rewards), lists crates, reloads and stops cleanly |
+| Folia 26.3 (build 31) | 2.4.4-alpha.4 jar on a real server: loads all 12 test crates, shows built-in holograms in two regions, simulates openings, reloads, restarts and stops cleanly |
 | Folia 26.3, 1.21.11 | 2.4.2 code on a real server: starts with crates bound to blocks in different regions, runs commands, simulations and reloads, and stops cleanly |
 | Paper 26.3 | 2.4.2 code under load: 5,000 claims written in 10 seconds with no tick over 51 ms, and 20 reloads in a row with stable memory |
 | Paper 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 | 2.4.1 universal jar: starts, loads crates, binds a crate block, runs commands and reloads cleanly, with HolographicDisplays 2.x/3.x or DecentHolograms |
@@ -158,7 +159,7 @@ The jar is written to `bukkit/target/CrateReloaded-<version>.jar`. To confirm it
 included), run:
 
 ```bash
-python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.4-alpha.3.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
+python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.4-alpha.4.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
 ```
 
 ### Tests
