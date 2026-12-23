@@ -52,6 +52,17 @@ class BuildFamilyTest {
     }
 
     @Test
+    void check_countsPatchReleasesAboveTheLimitAsUntested() {
+        BuildFamily upTo264 = new BuildFamily(BuildFamily.UNIVERSAL, v("1.8.8"), v("26.4"));
+        Assertions.assertEquals(Verdict.UNTESTED, upTo264.check(v("26.4.1")));
+
+        BuildFamily upTo2641 = new BuildFamily(BuildFamily.UNIVERSAL, v("1.8.8"), v("26.4.1"));
+        Assertions.assertEquals(Verdict.SUPPORTED, upTo2641.check(v("26.4")));
+        Assertions.assertEquals(Verdict.SUPPORTED, upTo2641.check(v("26.4.1")));
+        Assertions.assertEquals(Verdict.UNTESTED, upTo2641.check(v("26.4.2")));
+    }
+
+    @Test
     void describe_namesTheRequiredArtifact() {
         BuildFamily mc120 = new BuildFamily("mc120", v("1.20.1"), v("1.20.6"));
         String message = mc120.describe(v("1.21.4"), Verdict.WRONG_ARTIFACT);

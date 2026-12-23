@@ -4,7 +4,7 @@
 > [Fruit-Servers/CratePlugin](https://github.com/Fruit-Servers/CratePlugin) fork. Issue history:
 > [Hazebyte/CrateReloaded](https://github.com/Hazebyte/CrateReloaded/issues).
 
-[![Version](https://img.shields.io/badge/version-2.4.4--alpha.2-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.4--alpha.3-orange.svg)](CHANGELOG.md)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8%20%E2%80%93%2026.x-orange.svg)](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility)
 [![Java](https://img.shields.io/badge/Java-8%2B-blue.svg)](#which-jar-do-i-need)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -22,18 +22,19 @@ folder and configuration format, so existing `config.yml`, crate files (`crates/
 
 ## Which jar do I need?
 
-From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.4-alpha.2.jar`. It runs on Paper, Spigot and Folia
-from Minecraft 1.8.8 to 26.4, on whatever Java your server already uses (8 or newer). Holograms work with
+From 2.4.1 there is **one jar for every version**: `CrateReloaded-2.4.4-alpha.3.jar`. It runs on Paper, Spigot and Folia
+from Minecraft 1.8.8 to 26.4.1, on whatever Java your server already uses (8 or newer). Holograms work with
 DecentHolograms, HolographicDisplays (2.x and 3.x), FancyHolograms (Java 21+) or CMI. From 2.4.4-alpha.2, servers on
 Minecraft 1.19.4 and newer also get built-in holograms when none of those is installed.
 
 On Minecraft 1.8 there is no particle API, so particle effects are skipped; crate sounds and the other
-particle-free effects still play. Servers newer than 26.4 start with a warning that the version is untested.
+particle-free effects still play. Servers newer than 26.4.1 start with a warning that the version is untested.
 
 ### Tested status
 
 | Version | Status |
 |---|---|
+| Paper 26.4.1 (build 84, alpha), Spigot 26.4.1 (build 4680) | 2.4.4-alpha.3 jar on a real server: starts without the untested-version warning, loads all 12 test crates (one with 105 rewards), shows built-in holograms, simulates openings, reloads, restarts and stops cleanly |
 | Paper 26.4 (build 67, alpha), Spigot 26.4 (build 4677) | 2.4.4-alpha.1 jar on a real server: starts without the untested-version warning, loads all 14 test crates (one with 105 rewards), simulates openings, lists crates, reloads and stops cleanly. DecentHolograms 2.10.2 does not load on 26.4 yet, so holograms need another hologram plugin there; from 2.4.4-alpha.2, built-in holograms are used instead (tested on Paper 26.4 build 67 and Spigot 26.4 build 4677) |
 | Paper 26.3 | 2.4.3 jar on a real server: starts, loads all 14 test crates (one with 105 rewards), lists crates, reloads and stops cleanly |
 | Folia 26.3, 1.21.11 | 2.4.2 code on a real server: starts with crates bound to blocks in different regions, runs commands, simulations and reloads, and stops cleanly |
@@ -41,8 +42,8 @@ particle-free effects still play. Servers newer than 26.4 start with a warning t
 | Paper 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 | 2.4.1 universal jar: starts, loads crates, binds a crate block, runs commands and reloads cleanly, with HolographicDisplays 2.x/3.x or DecentHolograms |
 | Spigot 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11 | Same as above |
 | Paper 1.20.4, 1.21.11, 26.1.2 | Also passed in-game tests on the 2.4.0 per-version jars (crate openings of every type, an attempt to take items from an animation, quitting mid-animation, offline gives) |
-| Other Paper and Spigot versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3 and 26.4 APIs |
-| Newer than 26.4 | Starts with a warning that the version is untested |
+| Other Paper and Spigot versions from 1.8.8 to 26.x | Not yet tested on a real server; checked in CI against the 1.8.8, 1.12.2, 1.16.5, 1.20.4, 1.21.11, 26.3, 26.4 and 26.4.1 APIs |
+| Newer than 26.4.1 | Starts with a warning that the version is untested |
 
 Each row names the build it was tested with; later releases only add fixes and features on top. Hologram plugins
 were last tested with the 2.4.1 jar, and most in-game tests date from the 2.4.0 jars. Details and known gaps: [Compatibility](https://github.com/APonder-Dev/CrateReloaded/wiki/Compatibility).
@@ -157,7 +158,7 @@ The jar is written to `bukkit/target/CrateReloaded-<version>.jar`. To confirm it
 included), run:
 
 ```bash
-python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.4-alpha.2.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
+python3 scripts/check-bytecode.py bukkit/target/CrateReloaded-2.4.4-alpha.3.jar 8 --allow com/hazebyte/crate/cratereloaded/provider/holographic/fancy/
 ```
 
 ### Tests

@@ -2,6 +2,16 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [2.4.4-alpha.3] — 2026-12-23
+
+A third pre-release for Minecraft 26.4, now covering 26.4.1. Tested on Paper 26.4.1 build 84 and Spigot 26.4.1 build
+4680. Use 2.4.3 on production servers that are not on 26.4.
+
+### Changed
+- Minecraft 26.4.1 is supported: it no longer starts with the "untested version" warning, which the earlier alphas
+  show there because their range ended at 26.4. The plugin compiles against the Paper 26.4.1 API with no new
+  warnings, and CI also checks every server-API call against the Paper and Spigot 26.4.1 APIs.
+
 ## [2.4.4-alpha.2] — 2026-12-15
 
 A second pre-release for Minecraft 26.4, with built-in holograms and the hologram colour fix. Built-in holograms
