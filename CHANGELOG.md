@@ -2,6 +2,15 @@
 
 All notable changes to CrateReloaded are documented here. Versions continue the existing release line.
 
+## [2.4.4-beta.1] — 2026-12-29
+
+The first beta for Minecraft 26.4, now that Paper's 26.4.1 builds have moved from alpha to beta. The plugin is
+unchanged since 2.4.4-alpha.4. Tested on Paper 26.4.1 build 94, Spigot 26.4.1 build 4682 and Folia 26.3 build 31. Use
+2.4.3 on production servers that are not on 26.4.
+
+### Build
+- CI compiles against Paper 26.4.1 build 94 (beta) and scans its API.
+
 ## [2.4.4-alpha.4] — 2026-12-23
 
 A fourth pre-release for Minecraft 26.4, with a fix for Folia. Tested on Folia 26.3 build 31, Paper 26.4.1 build 84 and

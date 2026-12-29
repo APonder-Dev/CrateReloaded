@@ -74,7 +74,7 @@ jobs:
         if: matrix.family == 'mc26'
         run: >-
           mvn -B -Pmc26 -pl bukkit -am -DskipTests clean compile
-          -Dpaper.api.version=26.4.1.build.84-alpha -Deffectlib.paper.api.version=26.4.1.build.84-alpha
+          -Dpaper.api.version=26.4.1.build.94-beta -Deffectlib.paper.api.version=26.4.1.build.94-beta
 
   universal:
     needs: [lint, test]
@@ -144,7 +144,7 @@ jobs:
           spigot-26.4 org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT
           paper-26.4 io.papermc.paper:paper-api:26.4.build.71-alpha
           spigot-26.4.1 org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT
-          paper-26.4.1 io.papermc.paper:paper-api:26.4.1.build.84-alpha
+          paper-26.4.1 io.papermc.paper:paper-api:26.4.1.build.94-beta
           VERSIONS
           exit $status
 
