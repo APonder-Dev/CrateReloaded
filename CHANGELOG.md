@@ -10,6 +10,8 @@ unchanged since 2.4.4-alpha.4. Tested on Paper 26.4.1 build 94, Spigot 26.4.1 bu
 
 ### Build
 - CI compiles against Paper 26.4.1 build 94 (beta) and scans its API.
+- The `utils` module no longer asks for the newest TestNG, which none of its tests use. A new TestNG beta that needs
+  Java 21 broke the Java 17 build, and TestNG had kept the module's 32 JUnit tests from running. They run now.
 
 ## [2.4.4-alpha.4] — 2026-12-23
 
